@@ -3,7 +3,7 @@
 #include "integrator/Euler.hpp"
 #include "integrator/Verlet.hpp"
 #include "integrator/RK4.hpp"
-#include <iostream>
+
 
 
 Pairwise::Pairwise(int particlesCount, int integratorNumber, int particleConfigNumber, double dt):

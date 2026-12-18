@@ -1,6 +1,3 @@
-#include "math.h"
-#include <raylib.h>
-#include <random>
 #include "Verlet.hpp"
 
 void Verlet::Initiate(const ParticlesState &particles)

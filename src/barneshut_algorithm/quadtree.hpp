@@ -3,8 +3,7 @@
 #include "particlestate/ParticlesState.hpp"
 #include "node.hpp"
 #include <vector>
-#include <raylib.h>
-#include <cmath>
+
 
 class QuadTree
 {

@@ -1,8 +1,5 @@
 #include "RK4.hpp"
-#include "math.h"
-#include <raylib.h>
-#include <random>
-#include <iostream>
+
 
 RK4::RK4(int numberOfParticles) :
 virtualX(numberOfParticles),

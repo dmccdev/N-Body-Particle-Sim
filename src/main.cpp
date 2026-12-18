@@ -1,6 +1,5 @@
 #include <raylib.h>
 #include "pairwise_algorithm/pairwise.hpp"
-#include <iostream>
 #include <memory>
 #include <barneshut_algorithm/barneshut.hpp>
 #include "userinterface/ui.hpp"
