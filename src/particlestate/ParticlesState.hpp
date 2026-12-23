@@ -29,4 +29,5 @@ public:
 private:
     Color GetParticleColor(double speedSquared, double maxSpeedSquared) const;
     Texture2D particleTexture{};
+    Shader particle_glow_shader{};
 };

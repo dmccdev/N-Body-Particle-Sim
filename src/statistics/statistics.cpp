@@ -133,10 +133,6 @@ void Statistics::calculateInitialStatistics()
             {
                 initialTotalPotentialEnergy -= G * initialMass[i] * initialMass[j] / std::sqrt(distanceSquared + epsilonSquared); 
             }
-            else
-            {
-                std::cout << "zero";
-            }
         }
     }
     //Calculating Initial Total Energy

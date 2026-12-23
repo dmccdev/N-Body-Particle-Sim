@@ -33,14 +33,14 @@ void BarnesHut::InitialiseParticles()
 
     switch(integratorNumber) //Initialise Integrator
     {
-        case 1:
-            break;
-        case 2:
-            calculateAccelerations(particles.X, particles.Y, particles.accelerationX, particles.accelerationY, particles.mass);
-            VerletIntegrator.Initiate(particles);
-            break;
-        case 3:
-            break;
+    case 1:
+        break;
+    case 2:
+        calculateAccelerations(particles.X, particles.Y, particles.accelerationX, particles.accelerationY, particles.mass);
+        VerletIntegrator.Initiate(particles);
+        break;
+    case 3:
+        break;
     }
 }
 
