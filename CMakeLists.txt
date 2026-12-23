@@ -70,8 +70,8 @@ add_executable(particlesim
     # Integrators
     src/integrator/Verlet.cpp
     src/integrator/Verlet.hpp
-    src/integrator/RK4.cpp
-    src/integrator/RK4.hpp
+    src/integrator/Rk4.cpp
+    src/integrator/Rk4.hpp
     src/integrator/Euler.cpp
     src/integrator/Euler.hpp
 )
