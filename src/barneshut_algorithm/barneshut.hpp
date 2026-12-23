@@ -2,42 +2,42 @@
 #include "particlestate/ParticlesState.hpp"
 #include "integrator/Euler.hpp"
 #include "integrator/Verlet.hpp"
-#include "integrator/RK4.hpp"
+#include "integrator/Rk4.hpp"
 #include "quadtree.hpp"
 #include "statistics/statistics.hpp"
 
 class BarnesHut
 {
 public:
-    BarnesHut(int particlesCount, int integratorNumber, int particleConfigNumber, double dt);
+    BarnesHut(int particles_count, int integrator_number, int particle_config_number, double dt);
 
-    void InitialiseParticles();
-    void calculateAccelerations(const Vec &positionX, const Vec &positionY, Vec &accelerationX, Vec &accelerationY, const Vec &mass);
+    void initialise_particles();
+    void calculate_accelerations(const Vec &positionX, const Vec &positionY, Vec &accelerationX, Vec &accelerationY, const Vec &mass);
 
-    Euler EulerIntegrator;
-    Verlet VerletIntegrator;
-    RK4 RK4Integrator;
+    Euler euler_integrator;
+    Verlet verlet_integrator;
+    Rk4 rk4_integrator;
 
     ParticlesState particles;
     QuadTree quadtree;
-    Statistics Stats;
+    Statistics stats;
     
-    void Update(bool statisticsEnabled);
+    void update(bool statistics_enabled);
 
-    void calculateAcceleration(int nodeIndex, int particleIndex, const Vec &positionX, const Vec &positionY, Vec &accelerationX, Vec &accelerationY, const Vec &mass) const;
+    void calculate_acceleration(int node_index, int particle_index, const Vec &positionX, const Vec &positionY, Vec &accelerationX, Vec &accelerationY, const Vec &mass) const;
 
-    const int particleCount;
-    const int integratorNumber;
-    const int particleConfigNumber;
-    int frameCounter = 0;
+    const int particle_count;
+    const int integrator_number;
+    const int particle_config_number;
+    int frame_counter = 0;
 
     const double dt;
     static constexpr double G = 1.0;
 
-    static constexpr double epsilon = 0.5;
-    static constexpr double epsilonSquared = epsilon*epsilon;
+    static constexpr double EPSILON = 0.5;
+    static constexpr double EPSILON_SQUARED = EPSILON*EPSILON;
 
-    static constexpr double theta = 0.5;
-    static constexpr double thetaSquared = theta*theta;
+    static constexpr double THETA = 0.5;
+    static constexpr double THETA_SQUARED = THETA*THETA;
 
 };

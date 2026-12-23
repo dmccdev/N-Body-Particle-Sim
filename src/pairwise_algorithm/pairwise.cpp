@@ -2,167 +2,167 @@
 #include <random>
 #include "integrator/Euler.hpp"
 #include "integrator/Verlet.hpp"
-#include "integrator/RK4.hpp"
+#include "integrator/Rk4.hpp"
 
 
 
-Pairwise::Pairwise(int particlesCount, int integratorNumber, int particleConfigNumber, double dt):
-particlesCount(particlesCount),
-integratorNumber(integratorNumber),
-particleConfigNumber(particleConfigNumber),
-particles(particlesCount),
-RK4Integrator(particlesCount),
+Pairwise::Pairwise(int particles_count, int integrator_number, int particle_config_number, double dt):
+particles_count(particles_count),
+integrator_number(integrator_number),
+particle_config_number(particle_config_number),
+particles(particles_count),
+rk4_integrator(particles_count),
 dt(dt),
-Stats(dt, 1.0, 300, 0.5)
+stats(dt, 1.0, 300, 0.5)
 {
 }
 
-void Pairwise::InitialiseParticles()
+void Pairwise::initialise_particles()
 {
-    switch(particleConfigNumber) //Initalise Particle Configuration
+    switch(particle_config_number) //Initalise Particle Configuration
     {
     case 1:
-        particles.SingleStar();
+        particles.single_star();
         break;
     case 2:
-        particles.BinaryStar();
+        particles.binary_star();
         break;
     case 3:
-        particles.Galaxy();
+        particles.galaxy();
         break;
     }
 
-    Stats.getInitialParticleState(particles);
+    stats.get_initial_particle_state(particles);
 
-    switch(integratorNumber) //Initialise Integrator
+    switch(integrator_number) //Initialise Integrator
     {
     case 1:
         break;
     case 2:
-        CalculateAccelerations(particles.X, particles.Y, particles.accelerationX, particles.accelerationY, particles.mass);
-        VerletIntegrator.Initiate(particles);
+        calculate_accelerations(particles.X, particles.Y, particles.accelerationX, particles.accelerationY, particles.mass);
+        verlet_integrator.initiate(particles);
         break;
     case 3:
         break;
     }
 }
 
-void Pairwise::Update(bool statisticsEnabled)
+void Pairwise::update(bool statistics_enabled)
 {
-    if (statisticsEnabled)
+    if (statistics_enabled)
     {
-        frameCounter++;
+        frame_counter++;
     }
 
-    switch(integratorNumber)
+    switch(integrator_number)
     {
     case 1: //Euler
 
-        CalculateAccelerations(particles.X, particles.Y, particles.accelerationX, particles.accelerationY, particles.mass);
+        calculate_accelerations(particles.X, particles.Y, particles.accelerationX, particles.accelerationY, particles.mass);
 
-        EulerIntegrator.Update(particles, dt);
+        euler_integrator.update(particles, dt);
 
-        particles.Draw();
+        particles.draw();
         break;
 
     case 2: //Velocity Verlet
 
-        particles.accelerationX = VerletIntegrator.nextAccelerationX;
-        particles.accelerationY = VerletIntegrator.nextAccelerationY;
+        particles.accelerationX = verlet_integrator.next_accelerationX;
+        particles.accelerationY = verlet_integrator.next_accelerationY;
 
         particles.X = particles.X + particles.velocityX*dt + dt*dt *0.5*particles.accelerationX;
         particles.Y = particles.Y + particles.velocityY*dt + dt*dt *0.5*particles.accelerationY;
 
-        CalculateAccelerations(particles.X, particles.Y, VerletIntegrator.nextAccelerationX, VerletIntegrator.nextAccelerationY, particles.mass);
+        calculate_accelerations(particles.X, particles.Y, verlet_integrator.next_accelerationX, verlet_integrator.next_accelerationY, particles.mass);
 
-        particles.velocityX = particles.velocityX + 0.5 * (particles.accelerationX + VerletIntegrator.nextAccelerationX)*dt;
-        particles.velocityY = particles.velocityY + 0.5 * (particles.accelerationY + VerletIntegrator.nextAccelerationY)*dt; 
+        particles.velocityX = particles.velocityX + 0.5 * (particles.accelerationX + verlet_integrator.next_accelerationX)*dt;
+        particles.velocityY = particles.velocityY + 0.5 * (particles.accelerationY + verlet_integrator.next_accelerationY)*dt; 
 
-        particles.Draw();
+        particles.draw();
         break;
 
     case 3: //RK4
 
         //Calculate acceleration
-        CalculateAccelerations(particles.X, particles.Y, particles.accelerationX, particles.accelerationY, particles.mass);
+        calculate_accelerations(particles.X, particles.Y, particles.accelerationX, particles.accelerationY, particles.mass);
 
         //K1
-        RK4Integrator.Kv1X = particles.accelerationX;
-        RK4Integrator.Kv1Y = particles.accelerationY;
-        RK4Integrator.Kr1X = particles.velocityX;
-        RK4Integrator.Kr1Y = particles.velocityY;
-        RK4Integrator.UpdateVirtualPosition(particles, RK4Integrator.Kr1X, RK4Integrator.Kr1Y, dt/2);
+        rk4_integrator.kv1X = particles.accelerationX;
+        rk4_integrator.kv1Y = particles.accelerationY;
+        rk4_integrator.kr1X = particles.velocityX;
+        rk4_integrator.kr1Y = particles.velocityY;
+        rk4_integrator.update_virtual_position(particles, rk4_integrator.kr1X, rk4_integrator.kr1Y, dt/2);
         
 
         //K2
-        CalculateAccelerations(RK4Integrator.virtualX, RK4Integrator.virtualY, RK4Integrator.Kv2X, RK4Integrator.Kv2Y, particles.mass);
-        RK4Integrator.Kr2X = particles.velocityX + dt/2 * RK4Integrator.Kv1X;
-        RK4Integrator.Kr2Y = particles.velocityY + dt/2 * RK4Integrator.Kv1Y;
-        RK4Integrator.UpdateVirtualPosition(particles, RK4Integrator.Kr2X, RK4Integrator.Kr2Y, dt/2);
+        calculate_accelerations(rk4_integrator.virtualX, rk4_integrator.virtualY, rk4_integrator.kv2X, rk4_integrator.kv2Y, particles.mass);
+        rk4_integrator.kr2X = particles.velocityX + dt/2 * rk4_integrator.kv1X;
+        rk4_integrator.kr2Y = particles.velocityY + dt/2 * rk4_integrator.kv1Y;
+        rk4_integrator.update_virtual_position(particles, rk4_integrator.kr2X, rk4_integrator.kr2Y, dt/2);
 
 
         //K3
-        CalculateAccelerations(RK4Integrator.virtualX, RK4Integrator.virtualY, RK4Integrator.Kv3X, RK4Integrator.Kv3Y, particles.mass);
-        RK4Integrator.Kr3X = particles.velocityX + dt/2 * RK4Integrator.Kv2X;
-        RK4Integrator.Kr3Y = particles.velocityY + dt/2 * RK4Integrator.Kv2Y;
-        RK4Integrator.UpdateVirtualPosition(particles, RK4Integrator.Kr3X, RK4Integrator.Kr3Y, dt);
+        calculate_accelerations(rk4_integrator.virtualX, rk4_integrator.virtualY, rk4_integrator.kv3X, rk4_integrator.kv3Y, particles.mass);
+        rk4_integrator.kr3X = particles.velocityX + dt/2 * rk4_integrator.kv2X;
+        rk4_integrator.kr3Y = particles.velocityY + dt/2 * rk4_integrator.kv2Y;
+        rk4_integrator.update_virtual_position(particles, rk4_integrator.kr3X, rk4_integrator.kr3Y, dt);
 
         //K4
-        CalculateAccelerations(RK4Integrator.virtualX, RK4Integrator.virtualY, RK4Integrator.Kv4X, RK4Integrator.Kv4Y, particles.mass);
-        RK4Integrator.Kr4X = particles.velocityX + dt * RK4Integrator.Kv3X;
-        RK4Integrator.Kr4Y = particles.velocityY + dt * RK4Integrator.Kv3Y;
+        calculate_accelerations(rk4_integrator.virtualX, rk4_integrator.virtualY, rk4_integrator.kv4X, rk4_integrator.kv4Y, particles.mass);
+        rk4_integrator.kr4X = particles.velocityX + dt * rk4_integrator.kv3X;
+        rk4_integrator.kr4Y = particles.velocityY + dt * rk4_integrator.kv3Y;
 
-        RK4Integrator.Update(particles, dt);
+        rk4_integrator.update(particles, dt);
 
-        particles.Draw();
+        particles.draw();
         break;
     }
-    if (statisticsEnabled)
+    if (statistics_enabled)
     {
-        Stats.updateStatistics(particles, frameCounter);
+        stats.update_statistics(particles, frame_counter);
     }
 }
 
 
-void Pairwise::CalculateAccelerations(const Vec &positionX, const Vec &positionY, Vec &accelerationX, Vec &accelerationY, const Vec &mass) const
+void Pairwise::calculate_accelerations(const Vec &positionX, const Vec &positionY, Vec &accelerationX, Vec &accelerationY, const Vec &mass) const
 
 {
-    const int numberOfParticles = positionX.size();
+    const int number_of_particles = positionX.size();
     accelerationX.setZero();
     accelerationY.setZero();
 
     #pragma omp parallel for
 
-    for(int i = 0;  i < numberOfParticles; i++)
+    for(int i = 0;  i < number_of_particles; i++)
     {
-        for(int j = i + 1; j < numberOfParticles; j++)
+        for(int j = i + 1; j < number_of_particles; j++)
         {   
             const double displacementX = positionX[j] - positionX[i];
             const double displacementY = positionY[j] - positionY[i];
 
-            const std::array<double, 2> deltaAccelerations = CalculateAcceleration(displacementX, displacementY);
+            const std::array<double, 2> delta_accelerations = calculate_acceleration(displacementX, displacementY);
 
-            const double deltaAccelerationX = deltaAccelerations[0];
-            const double deltaAccelerationY = deltaAccelerations[1];
+            const double delta_accelerationX = delta_accelerations[0];
+            const double delta_accelerationY = delta_accelerations[1];
 
-            accelerationX[i] += mass[j] * deltaAccelerationX;
-            accelerationY[i] += mass[j] * deltaAccelerationY;
+            accelerationX[i] += mass[j] * delta_accelerationX;
+            accelerationY[i] += mass[j] * delta_accelerationY;
 
-            accelerationX[j] -= mass[i] * deltaAccelerationX;
-            accelerationY[j] -= mass[i] * deltaAccelerationY;
+            accelerationX[j] -= mass[i] * delta_accelerationX;
+            accelerationY[j] -= mass[i] * delta_accelerationY;
         }
     }
 }
 
-std::array<double, 2> Pairwise::CalculateAcceleration(double displacementX, double displacementY) const
+std::array<double, 2> Pairwise::calculate_acceleration(double displacementX, double displacementY) const
 
 {
-    const double distanceSquared = displacementX*displacementX + displacementY*displacementY;
-    const double denominator =  (distanceSquared + epsilonSquared);
+    const double distance_squared = displacementX*displacementX + displacementY*displacementY;
+    const double denominator =  (distance_squared + epsilon_squared);
     const double factor = G / std::sqrt(denominator*denominator*denominator);
-    const double deltaAccelerationX = factor * displacementX;
-    const double deltaAccelerationY = factor * displacementY;
+    const double delta_accelerationX = factor * displacementX;
+    const double delta_accelerationY = factor * displacementY;
 
-    return std::array<double, 2> {deltaAccelerationX, deltaAccelerationY};
+    return std::array<double, 2> {delta_accelerationX, delta_accelerationY};
 }
 

@@ -2,162 +2,162 @@
 #include <omp.h>
 #include <iostream>
 
-BarnesHut::BarnesHut(int particleCount, int integratorNumber, int particleConfigNumber, double dt) :
-particles(particleCount),
-particleConfigNumber(particleConfigNumber),
-integratorNumber(integratorNumber),
-RK4Integrator(particleCount),
-particleCount(particleCount),
+BarnesHut::BarnesHut(int particle_count, int integrator_number, int particle_config_number, double dt) :
+particles(particle_count),
+particle_config_number(particle_config_number),
+integrator_number(integrator_number),
+rk4_integrator(particle_count),
+particle_count(particle_count),
 dt(dt),
-Stats(dt, 1.0, 300, 0.5)
+stats(dt, 1.0, 300, 0.5)
 
 {
 }
 
-void BarnesHut::InitialiseParticles()
+void BarnesHut::initialise_particles()
 {
-    switch(particleConfigNumber) //Initalise Particle Configuration
+    switch(particle_config_number) //Initalise Particle Configuration
     {
     case 1:
-        particles.SingleStar();
+        particles.single_star();
         break;
     case 2:
-        particles.BinaryStar();
+        particles.binary_star();
         break;
     case 3:
-        particles.Galaxy();
+        particles.galaxy();
         break;
     }
 
-    Stats.getInitialParticleState(particles);
+    stats.get_initial_particle_state(particles);
 
-    switch(integratorNumber) //Initialise Integrator
+    switch(integrator_number) //Initialise Integrator
     {
     case 1:
         break;
     case 2:
-        calculateAccelerations(particles.X, particles.Y, particles.accelerationX, particles.accelerationY, particles.mass);
-        VerletIntegrator.Initiate(particles);
+        calculate_accelerations(particles.X, particles.Y, particles.accelerationX, particles.accelerationY, particles.mass);
+        verlet_integrator.initiate(particles);
         break;
     case 3:
         break;
     }
 }
 
-void BarnesHut::calculateAccelerations(const Vec &positionX, const Vec &positionY, Vec &accelerationX, Vec &accelerationY, const Vec &mass)
+void BarnesHut::calculate_accelerations(const Vec &positionX, const Vec &positionY, Vec &accelerationX, Vec &accelerationY, const Vec &mass)
 {
     accelerationX.setZero();
     accelerationY.setZero();
 
-    quadtree.buildTree(particles, 450, 450);
+    quadtree.build_tree(particles, 450, 450);
     #pragma omp parallel for
-    for(int particleIndex = 0; particleIndex < particleCount; particleIndex++)
+    for(int particle_index = 0; particle_index < particle_count; particle_index++)
     {
-        calculateAcceleration(0, particleIndex, positionX, positionY, accelerationX, accelerationY, mass);
+        calculate_acceleration(0, particle_index, positionX, positionY, accelerationX, accelerationY, mass);
     }
 }
 
-void BarnesHut::Update(bool statisticsEnabled)
+void BarnesHut::update(bool statistics_enabled)
 {
-    if (statisticsEnabled)
+    if (statistics_enabled)
     {
-        frameCounter++;
+        frame_counter++;
     }
     else
     {
-        frameCounter = 0;
+        frame_counter = 0;
     }
 
-    switch(integratorNumber)
+    switch(integrator_number)
     {
         case 1:
-            calculateAccelerations(particles.X, particles.Y, particles.accelerationX, particles.accelerationY, particles.mass);
-            EulerIntegrator.Update(particles, dt);
+            calculate_accelerations(particles.X, particles.Y, particles.accelerationX, particles.accelerationY, particles.mass);
+            euler_integrator.update(particles, dt);
             break;
 
         case 2:
-            particles.accelerationX = VerletIntegrator.nextAccelerationX;
-            particles.accelerationY = VerletIntegrator.nextAccelerationY;
+            particles.accelerationX = verlet_integrator.next_accelerationX;
+            particles.accelerationY = verlet_integrator.next_accelerationY;
             particles.X = particles.X + particles.velocityX*dt + dt*dt *0.5*particles.accelerationX;
             particles.Y = particles.Y + particles.velocityY*dt + dt*dt *0.5*particles.accelerationY;
-            calculateAccelerations(particles.X, particles.Y, VerletIntegrator.nextAccelerationX, VerletIntegrator.nextAccelerationY, particles.mass);
-            particles.velocityX = particles.velocityX + 0.5 * (particles.accelerationX + VerletIntegrator.nextAccelerationX)*dt;
-            particles.velocityY = particles.velocityY + 0.5 * (particles.accelerationY + VerletIntegrator.nextAccelerationY)*dt;  
+            calculate_accelerations(particles.X, particles.Y, verlet_integrator.next_accelerationX, verlet_integrator.next_accelerationY, particles.mass);
+            particles.velocityX = particles.velocityX + 0.5 * (particles.accelerationX + verlet_integrator.next_accelerationX)*dt;
+            particles.velocityY = particles.velocityY + 0.5 * (particles.accelerationY + verlet_integrator.next_accelerationY)*dt;  
             break;
 
         case 3:
 
-            calculateAccelerations(particles.X, particles.Y, particles.accelerationX, particles.accelerationY, particles.mass);
+            calculate_accelerations(particles.X, particles.Y, particles.accelerationX, particles.accelerationY, particles.mass);
 
             //K1
-            RK4Integrator.Kv1X = particles.accelerationX;
-            RK4Integrator.Kv1Y = particles.accelerationY;
-            RK4Integrator.Kr1X = particles.velocityX;
-            RK4Integrator.Kr1Y = particles.velocityY;
-            RK4Integrator.UpdateVirtualPosition(particles, RK4Integrator.Kr1X, RK4Integrator.Kr1Y, dt/2);
+            rk4_integrator.kv1X = particles.accelerationX;
+            rk4_integrator.kv1Y = particles.accelerationY;
+            rk4_integrator.kr1X = particles.velocityX;
+            rk4_integrator.kr1Y = particles.velocityY;
+            rk4_integrator.update_virtual_position(particles, rk4_integrator.kr1X, rk4_integrator.kr1Y, dt/2);
             
 
             //K2
-            calculateAccelerations(RK4Integrator.virtualX, RK4Integrator.virtualY, RK4Integrator.Kv2X, RK4Integrator.Kv2Y, particles.mass);
-            RK4Integrator.Kr2X = particles.velocityX + dt/2 * RK4Integrator.Kv1X;
-            RK4Integrator.Kr2Y = particles.velocityY + dt/2 * RK4Integrator.Kv1Y;
-            RK4Integrator.UpdateVirtualPosition(particles, RK4Integrator.Kr2X, RK4Integrator.Kr2Y, dt/2);
+            calculate_accelerations(rk4_integrator.virtualX, rk4_integrator.virtualY, rk4_integrator.kv2X, rk4_integrator.kv2Y, particles.mass);
+            rk4_integrator.kr2X = particles.velocityX + dt/2 * rk4_integrator.kv1X;
+            rk4_integrator.kr2Y = particles.velocityY + dt/2 * rk4_integrator.kv1Y;
+            rk4_integrator.update_virtual_position(particles, rk4_integrator.kr2X, rk4_integrator.kr2Y, dt/2);
 
 
             //K3
-            calculateAccelerations(RK4Integrator.virtualX, RK4Integrator.virtualY, RK4Integrator.Kv3X, RK4Integrator.Kv3Y, particles.mass);
-            RK4Integrator.Kr3X = particles.velocityX + dt/2 * RK4Integrator.Kv2X;
-            RK4Integrator.Kr3Y = particles.velocityY + dt/2 * RK4Integrator.Kv2Y;
-            RK4Integrator.UpdateVirtualPosition(particles, RK4Integrator.Kr3X, RK4Integrator.Kr3Y, dt);
+            calculate_accelerations(rk4_integrator.virtualX, rk4_integrator.virtualY, rk4_integrator.kv3X, rk4_integrator.kv3Y, particles.mass);
+            rk4_integrator.kr3X = particles.velocityX + dt/2 * rk4_integrator.kv2X;
+            rk4_integrator.kr3Y = particles.velocityY + dt/2 * rk4_integrator.kv2Y;
+            rk4_integrator.update_virtual_position(particles, rk4_integrator.kr3X, rk4_integrator.kr3Y, dt);
 
             //K4
-            calculateAccelerations(RK4Integrator.virtualX, RK4Integrator.virtualY, RK4Integrator.Kv4X, RK4Integrator.Kv4Y, particles.mass);
-            RK4Integrator.Kr4X = particles.velocityX + dt * RK4Integrator.Kv3X;
-            RK4Integrator.Kr4Y = particles.velocityY + dt * RK4Integrator.Kv3Y;
+            calculate_accelerations(rk4_integrator.virtualX, rk4_integrator.virtualY, rk4_integrator.kv4X, rk4_integrator.kv4Y, particles.mass);
+            rk4_integrator.kr4X = particles.velocityX + dt * rk4_integrator.kv3X;
+            rk4_integrator.kr4Y = particles.velocityY + dt * rk4_integrator.kv3Y;
 
-            RK4Integrator.Update(particles, dt);
+            rk4_integrator.update(particles, dt);
             break;
     }
-    if (statisticsEnabled)
+    if (statistics_enabled)
     {
-        Stats.updateStatistics(particles, frameCounter);
+        stats.update_statistics(particles, frame_counter);
     }
-    particles.Draw();
+    particles.draw();
 }
 
 
 
-void BarnesHut::calculateAcceleration(int nodeIndex, int particleIndex, const Vec &positionX, const Vec &positionY, Vec &accelerationX, Vec &accelerationY, const Vec &mass) const
+void BarnesHut::calculate_acceleration(int node_index, int particle_index, const Vec &positionX, const Vec &positionY, Vec &accelerationX, Vec &accelerationY, const Vec &mass) const
 {
     //Node External
-    if(quadtree.external(nodeIndex))
+    if(quadtree.external(node_index))
     {
         //Node empty
-        if(quadtree.empty(nodeIndex))
+        if(quadtree.empty(node_index))
         {
             return;
         }
         //Node full
         else
         {
-            const int existingParticleIndex = quadtree.nodes[nodeIndex].particleIndex;
-            if(existingParticleIndex == particleIndex)
+            const int existing_particle_index = quadtree.nodes[node_index].particle_index;
+            if(existing_particle_index == particle_index)
             {
                 return;
             }
 
-            const double displacementX = positionX[existingParticleIndex] - positionX[particleIndex];
-            const double displacementY = positionY[existingParticleIndex] - positionY[particleIndex];
+            const double displacementX = positionX[existing_particle_index] - positionX[particle_index];
+            const double displacementY = positionY[existing_particle_index] - positionY[particle_index];
 
-            const double distanceSquared = displacementX*displacementX + displacementY*displacementY;
-            const double denominator =  (distanceSquared + epsilonSquared);
-            const double factor = G / std::sqrt(denominator*denominator*denominator) * mass[existingParticleIndex];
+            const double distance_squared = displacementX*displacementX + displacementY*displacementY;
+            const double denominator =  (distance_squared + EPSILON_SQUARED);
+            const double factor = G / std::sqrt(denominator*denominator*denominator) * mass[existing_particle_index];
 
-            const double deltaAccelerationX = factor * displacementX;
-            const double deltaAccelerationY = factor * displacementY;
+            const double delta_accelerationX = factor * displacementX;
+            const double delta_accelerationY = factor * displacementY;
 
-            accelerationX[particleIndex] += deltaAccelerationX;
-            accelerationY[particleIndex] += deltaAccelerationY;
+            accelerationX[particle_index] += delta_accelerationX;
+            accelerationY[particle_index] += delta_accelerationY;
 
             return;
         }
@@ -165,43 +165,43 @@ void BarnesHut::calculateAcceleration(int nodeIndex, int particleIndex, const Ve
     //Node internal
     else
     {            
-        const double displacementX = quadtree.nodes[nodeIndex].centreMassX - positionX[particleIndex];
-        const double displacementY = quadtree.nodes[nodeIndex].centreMassY - positionY[particleIndex];
+        const double displacementX = quadtree.nodes[node_index].centre_massX - positionX[particle_index];
+        const double displacementY = quadtree.nodes[node_index].centre_massY - positionY[particle_index];
 
-        const double distanceSquared = displacementX*displacementX + displacementY*displacementY;
+        const double distance_squared = displacementX*displacementX + displacementY*displacementY;
  
-        if(distanceSquared == 0.0)
+        if(distance_squared == 0.0)
         {
-            const int childIndex = quadtree.nodes[nodeIndex].childFirstIndex;
-            calculateAcceleration(childIndex, particleIndex, positionX, positionY, accelerationX, accelerationY, mass);
-            calculateAcceleration(childIndex+1, particleIndex, positionX, positionY, accelerationX, accelerationY, mass);
-            calculateAcceleration(childIndex+2, particleIndex, positionX, positionY, accelerationX, accelerationY, mass);
-            calculateAcceleration(childIndex+3, particleIndex, positionX, positionY, accelerationX, accelerationY, mass);
+            const int child_index = quadtree.nodes[node_index].child_first_index;
+            calculate_acceleration(child_index, particle_index, positionX, positionY, accelerationX, accelerationY, mass);
+            calculate_acceleration(child_index+1, particle_index, positionX, positionY, accelerationX, accelerationY, mass);
+            calculate_acceleration(child_index+2, particle_index, positionX, positionY, accelerationX, accelerationY, mass);
+            calculate_acceleration(child_index+3, particle_index, positionX, positionY, accelerationX, accelerationY, mass);
             return;  
         }
 
-        const double ratio = (4*quadtree.nodes[nodeIndex].halfWidth*quadtree.nodes[nodeIndex].halfWidth)/distanceSquared;
+        const double ratio = (4*quadtree.nodes[node_index].half_width*quadtree.nodes[node_index].half_width)/distance_squared;
 
 
-        if(ratio < thetaSquared)
+        if(ratio < THETA_SQUARED)
         {
-            const double denominator =  (distanceSquared + epsilonSquared);
-            const double factor = G / sqrt(denominator*denominator*denominator) * quadtree.nodes[nodeIndex].mass;
+            const double denominator =  (distance_squared + EPSILON_SQUARED);
+            const double factor = G / sqrt(denominator*denominator*denominator) * quadtree.nodes[node_index].mass;
 
-            const double deltaAccelerationX = factor * displacementX;
-            const double deltaAccelerationY = factor * displacementY;
+            const double delta_accelerationX = factor * displacementX;
+            const double delta_accelerationY = factor * displacementY;
 
-            accelerationX[particleIndex] += deltaAccelerationX;
-            accelerationY[particleIndex] += deltaAccelerationY;
+            accelerationX[particle_index] += delta_accelerationX;
+            accelerationY[particle_index] += delta_accelerationY;
 
         }
         else 
         {
-            const int childIndex = quadtree.nodes[nodeIndex].childFirstIndex;
-            calculateAcceleration(childIndex, particleIndex, positionX, positionY, accelerationX, accelerationY, mass);
-            calculateAcceleration(childIndex+1, particleIndex, positionX, positionY, accelerationX, accelerationY, mass);
-            calculateAcceleration(childIndex+2, particleIndex, positionX, positionY, accelerationX, accelerationY, mass);
-            calculateAcceleration(childIndex+3, particleIndex, positionX, positionY, accelerationX, accelerationY, mass);
+            const int child_index = quadtree.nodes[node_index].child_first_index;
+            calculate_acceleration(child_index, particle_index, positionX, positionY, accelerationX, accelerationY, mass);
+            calculate_acceleration(child_index+1, particle_index, positionX, positionY, accelerationX, accelerationY, mass);
+            calculate_acceleration(child_index+2, particle_index, positionX, positionY, accelerationX, accelerationY, mass);
+            calculate_acceleration(child_index+3, particle_index, positionX, positionY, accelerationX, accelerationY, mass);
             return;
         }
     }

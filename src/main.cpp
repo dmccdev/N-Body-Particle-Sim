@@ -22,7 +22,7 @@ int main()
         BeginDrawing();
         ClearBackground(BLACK);
                 
-        Ui::Settings settings = ui.Update(GetMousePosition(), IsMouseButtonPressed(MOUSE_LEFT_BUTTON));
+        Ui::Settings settings = ui.update(GetMousePosition(), IsMouseButtonPressed(MOUSE_LEFT_BUTTON));
 
 
         if(settings.start_requested && algorithm_pairwise == nullptr && algorithm_barneshut == nullptr)
@@ -31,12 +31,12 @@ int main()
             if(settings.algorithm_value == 1)
             {
                 algorithm_barneshut = std::make_unique<BarnesHut>(12000, settings.integrator_value, settings.particle_config_value, dt);
-                algorithm_barneshut->InitialiseParticles();
+                algorithm_barneshut->initialise_particles();
             }
             else if(settings.algorithm_value == 2)
             {
                 algorithm_pairwise = std::make_unique<Pairwise>(2000, settings.integrator_value, settings.particle_config_value, dt);
-                algorithm_pairwise->InitialiseParticles();
+                algorithm_pairwise->initialise_particles();
             }
         }
 
@@ -44,18 +44,18 @@ int main()
         {
             if(algorithm_barneshut)
             {
-                algorithm_barneshut->Update(ui.b_stats.pressed);
-                if(ui.b_stats.pressed && algorithm_pairwise == nullptr && algorithm_barneshut == nullptr) ui.DrawStatistics(algorithm_barneshut->Stats);
+                algorithm_barneshut->update(ui.b_stats.pressed);
+                if(ui.b_stats.pressed) ui.draw_statistics(algorithm_barneshut->stats);
             }
             else if(algorithm_pairwise)
             {
-                algorithm_pairwise->Update(ui.b_stats.pressed);
-                if(ui.b_stats.pressed && algorithm_pairwise == nullptr && algorithm_barneshut == nullptr) ui.DrawStatistics(algorithm_pairwise->Stats);
+                algorithm_pairwise->update(ui.b_stats.pressed);
+                if(ui.b_stats.pressed) ui.draw_statistics(algorithm_pairwise->stats);
             }   
         }
         else 
         {
-            ui.Draw();
+            ui.draw();
         }
         DrawFPS(820, 0);
 

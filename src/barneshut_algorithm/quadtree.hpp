@@ -11,23 +11,23 @@ public:
 
     QuadTree();
 
-    int numberOfParticles;
+    int number_of_particles;
     std::vector<Node> nodes;
     
-    void buildTree(const ParticlesState &particles, int centerScreenX, int centerScreenY);
-    void printData(const ParticlesState &particles) const;
+    void build_tree(const ParticlesState &particles, int center_screenX, int center_screenY);
+    void print_data(const ParticlesState &particles) const;
 
-    void calculateNodeCentresOfMass(int nodeIndex, const ParticlesState &particles);
-    void resetTree();
-    bool empty(int nodeIndex) const;
-    bool external(int nodeIndex) const;
-    void insert(int nodeIndex, int particleIndex, const ParticlesState &particles);
-    void subdivide(int nodeIndex);
-    int assignQuadrant(int nodeIndex , double particleX, double particleY) const;
-    bool checkInsideNodeQuadrant(int nodeIndex, double particleX, double particleY) const;
+    void calculate_node_centres_of_mass(int node_index, const ParticlesState &particles);
+    void reset_tree();
+    bool empty(int node_index) const;
+    bool external(int node_index) const;
+    void insert(int node_index, int particle_index, const ParticlesState &particles);
+    void subdivide(int node_index);
+    int assign_quadrant(int node_index , double particleX, double particleY) const;
+    bool check_inside_node_quadrant(int node_index, double particleX, double particleY) const;
 
 private:
 
-    static constexpr int rootIndex = 0;
+    static constexpr int root_index = 0;
 };
 

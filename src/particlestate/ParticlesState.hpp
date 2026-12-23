@@ -14,20 +14,18 @@ public:
     Vec accelerationX;
     Vec accelerationY;
     Vec mass;
-    Vec speedSquared;
-
-    const int particlesCount;
+    Vec speed_squared;
+    const int particles_count;
     static constexpr double G = 1.0;
-    static constexpr double pi = 3.14159265358979323846;
-    ParticlesState(int particlesCount);
+    ParticlesState(int particles_count);
     ~ParticlesState();
-    void PrintData() const;
-    void BinaryStar();
-    void SingleStar();
-    void Galaxy();
-    void Draw();
+    void print_data() const;
+    void binary_star();
+    void single_star();
+    void galaxy();
+    void draw();
 private:
-    Color GetParticleColor(double speedSquared, double maxSpeedSquared) const;
-    Texture2D particleTexture{};
+    Color get_particle_color(double speed_squared, double max_speed_squared) const;
+    Texture2D particle_texture{};
     Shader particle_glow_shader{};
 };

@@ -36,13 +36,13 @@ public:
     bool simulation_start;
 
     Ui(double dt, double G);
-    void Draw() const;
-    Settings Update(Vector2 mouse_position, bool left_click);
-    void ButtonUpdate(Vector2 mousePosition, Button &button);
-    void ToggleStatistics();
-    void SetActiveParticleConfiguration(Button &button);
-    void SetActiveIntegrator(Button &button);
-    void SetActiveAlgorithm(Button &button);
-    void SimulationBegin();
-    void DrawStatistics(const Statistics &Stats) const;
+    void draw() const;
+    Settings update(Vector2 mouse_position, bool left_click);
+    void button_update(Vector2 mouse_position, Button &button);
+    void toggle_statistics();
+    void set_active_particle_configuration(Button &button);
+    void set_active_integrator(Button &button);
+    void set_active_algorithm(Button &button);
+    void simulation_begin();
+    void draw_statistics(const Statistics &stats) const;
 };

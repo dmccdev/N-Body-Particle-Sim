@@ -10,44 +10,44 @@
 
 
 
-ParticlesState::ParticlesState(int particlesCount) :
-X(particlesCount), Y(particlesCount),
-velocityX(particlesCount), velocityY(particlesCount),
-accelerationX(particlesCount), accelerationY(particlesCount),
-mass(particlesCount), speedSquared(particlesCount),
-particlesCount(particlesCount)
+ParticlesState::ParticlesState(int particles_count) :
+X(particles_count), Y(particles_count),
+velocityX(particles_count), velocityY(particles_count),
+accelerationX(particles_count), accelerationY(particles_count),
+mass(particles_count), speed_squared(particles_count),
+particles_count(particles_count)
 
 {
-    const int textureSize = 32;
-    Image glowImage = GenImageColor(textureSize, textureSize, BLANK);
-    Color * const pixels = static_cast<Color *>(glowImage.data);
+    const int texture_size = 32;
+    Image glow_image = GenImageColor(texture_size, texture_size, BLANK);
+    Color * const PIxels = static_cast<Color *>(glow_image.data);
 
-    for (int y = 0; y < textureSize; ++y)
+    for (int y = 0; y < texture_size; ++y)
     {
-        for (int x = 0; x < textureSize; ++x)
+        for (int x = 0; x < texture_size; ++x)
         {
-            const float dx = (x + 0.5f - textureSize * 0.5f) / (textureSize * 0.5f);
-            const float dy = (y + 0.5f - textureSize * 0.5f) / (textureSize * 0.5f);
-            const float radiusSquared = dx * dx + dy * dy;
-            const unsigned char alpha = static_cast<unsigned char>(255.0f * std::exp(-5.0f * radiusSquared));
-            pixels[y * textureSize + x] = Color{255, 255, 255, alpha};
+            const float dx = (x + 0.5f - texture_size * 0.5f) / (texture_size * 0.5f);
+            const float dy = (y + 0.5f - texture_size * 0.5f) / (texture_size * 0.5f);
+            const float radius_squared = dx * dx + dy * dy;
+            const unsigned char alpha = static_cast<unsigned char>(255.0f * std::exp(-5.0f * radius_squared));
+            PIxels[y * texture_size + x] = Color{255, 255, 255, alpha};
         }
     }
 
-    particleTexture = LoadTextureFromImage(glowImage);
-    SetTextureFilter(particleTexture, TEXTURE_FILTER_BILINEAR);
-    UnloadImage(glowImage);
+    particle_texture = LoadTextureFromImage(glow_image);
+    SetTextureFilter(particle_texture, TEXTURE_FILTER_BILINEAR);
+    UnloadImage(glow_image);
 }
 
 ParticlesState::~ParticlesState()
 {
-    if (particleTexture.id != 0) 
+    if (particle_texture.id != 0) 
     {
-        UnloadTexture(particleTexture);
+        UnloadTexture(particle_texture);
     }
 }
 
-void ParticlesState::PrintData() const // Debug
+void ParticlesState::print_data() const // Debug
 
 {
     std::cout << "Acceleration: " << '\n';  
@@ -64,15 +64,15 @@ void ParticlesState::PrintData() const // Debug
 
 }
 
-void ParticlesState::SingleStar()
+void ParticlesState::single_star()
 {
 
     std::random_device rd;
     std::mt19937 generator64(rd());
 
-    std::uniform_real_distribution<double> distributionRadius(150.0, 300.0);
-    std::uniform_real_distribution<double> distributionTheta(0.0, 2.0 * pi);
-    std::uniform_real_distribution<double> distributionPerturbation(-5.0, 5.0);
+    std::uniform_real_distribution<double> distribution_radius(150.0, 300.0);
+    std::uniform_real_distribution<double> distribution_theta(0.0, 2.0 * PI);
+    std::uniform_real_distribution<double> distribution_perturbation(-5.0, 5.0);
 
 
     //Initialise Center Mass
@@ -82,12 +82,12 @@ void ParticlesState::SingleStar()
     velocityX[0] = 0.0;
     velocityY[0] = 0.0;
 
-    for(int i = 1; i < particlesCount; i++)
+    for(int i = 1; i < particles_count; i++)
     {
         //Position
-        const double radius = distributionRadius(generator64);
-        const double theta = distributionTheta(generator64);
-        const double randomSpeedPerturbation = distributionPerturbation(generator64);
+        const double radius = distribution_radius(generator64);
+        const double theta = distribution_theta(generator64);
+        const double random_speed_perturbation = distribution_perturbation(generator64);
 
 
         X[i] = X[0] + radius * std::cos(theta);
@@ -100,24 +100,24 @@ void ParticlesState::SingleStar()
         const double distance = std::sqrt(displacementX*displacementX + displacementY*displacementY);
         const double speed = std::sqrt(G * mass[0] / distance);
 
-        const double tangentialVelocityX = -displacementY/distance * speed;
-        const double tangentialVelocityY = displacementX/distance * speed + randomSpeedPerturbation;
+        const double tangential_velocityX = -displacementY/distance * speed;
+        const double tangential_velocityY = displacementX/distance * speed + random_speed_perturbation;
 
-        velocityX[i] = tangentialVelocityX;
-        velocityY[i] = tangentialVelocityY;
+        velocityX[i] = tangential_velocityX;
+        velocityY[i] = tangential_velocityY;
         mass[i] = 1.0;
     }
 }
 
-void ParticlesState::BinaryStar()
+void ParticlesState::binary_star()
 {
 
     std::random_device rd;
     std::mt19937 generator64(rd());
 
-    std::uniform_real_distribution<double> distributionRadius(150.0, 300.0);
-    std::uniform_real_distribution<double> distributionTheta(0.0, 2.0 * pi);
-    std::uniform_real_distribution<double> distributionPerturbation(-30.0, 30.0);
+    std::uniform_real_distribution<double> distribution_radius(150.0, 300.0);
+    std::uniform_real_distribution<double> distribution_theta(0.0, 2.0 * PI);
+    std::uniform_real_distribution<double> distribution_perturbation(-30.0, 30.0);
 
 
     //Initialise Central Masses
@@ -130,9 +130,9 @@ void ParticlesState::BinaryStar()
     Y[1] = 450.0;
     mass[1] = 10000000.0;
 
-    const double centerMassX = (X[0] + X[1])/2;
-    const double centerMassY = (Y[0] + Y[1])/2;
-    const double centerMassMass = mass[0] + mass[1];
+    const double center_massX = (X[0] + X[1])/2;
+    const double center_massY = (Y[0] + Y[1])/2;
+    const double center_massMass = mass[0] + mass[1];
 
     //Calculating their velocities
     const double distance = X[0] - X[1];
@@ -145,61 +145,61 @@ void ParticlesState::BinaryStar()
     velocityY[0] = speed; //Tangential velocity to center of mass in opposite directions
     velocityY[1] = -speed;
 
-    for(int i = 2; i < particlesCount; i++)
+    for(int i = 2; i < particles_count; i++)
     {
         //Position
-        const double radius = distributionRadius(generator64);
-        const double theta = distributionTheta(generator64);
-        const double randomSpeedPerturbation = distributionPerturbation(generator64);
+        const double radius = distribution_radius(generator64);
+        const double theta = distribution_theta(generator64);
+        const double random_speed_perturbation = distribution_perturbation(generator64);
 
-        X[i] = centerMassX + radius * std::cos(theta);
-        Y[i] = centerMassY + radius * std::sin(theta);
+        X[i] = center_massX + radius * std::cos(theta);
+        Y[i] = center_massY + radius * std::sin(theta);
 
         //Velocity
-        const double displacementX = X[i] - centerMassX;
-        const double displacementY = Y[i] - centerMassY;
+        const double displacementX = X[i] - center_massX;
+        const double displacementY = Y[i] - center_massY;
 
         const double distance = std::sqrt(displacementX*displacementX + displacementY*displacementY);
-        const double speed = std::sqrt(G * centerMassMass / distance);
+        const double speed = std::sqrt(G * center_massMass / distance);
 
-        const double tangentialVelocityX = -displacementY/distance * speed + randomSpeedPerturbation;
-        const double tangentialVelocityY = displacementX/distance * speed;
+        const double tangential_velocityX = -displacementY/distance * speed + random_speed_perturbation;
+        const double tangential_velocityY = displacementX/distance * speed;
 
-        velocityX[i] = tangentialVelocityX;
-        velocityY[i] = tangentialVelocityY;
+        velocityX[i] = tangential_velocityX;
+        velocityY[i] = tangential_velocityY;
 
         //Mass
         mass[i] = 1.0;
     }
 }
 
-void ParticlesState::Galaxy()
+void ParticlesState::galaxy()
 {
     std::random_device rd;
     std::mt19937 generator64(rd());
 
-    const double blackHoleX = 450.0;
-    const double blackHoleY = 450.0;
-    const double blackHoleMass = 5000000.0;
+    const double black_holeX = 450.0;
+    const double black_holeY = 450.0;
+    const double black_hole_mass = 5000000.0;
 
-    X[0] = blackHoleX;
-    Y[0] = blackHoleY;
-    mass[0] = blackHoleMass;
+    X[0] = black_holeX;
+    Y[0] = black_holeY;
+    mass[0] = black_hole_mass;
 
     velocityX[0] = 0.0;
     velocityY[0] = 0.0;
 
     //2D Random Polar Co ordiantes 
-    std::uniform_real_distribution<double> distributionRadius(175.0, 300.0); 
+    std::uniform_real_distribution<double> distribution_radius(175.0, 300.0); 
 
-    std::uniform_real_distribution<double> distributionTheta(0.0, 2.0 * pi);
-    std::normal_distribution<double> diskThickness(0.0, 12.00);
-    std::uniform_real_distribution<double> velocityVariation(0.95, 1.05);
+    std::uniform_real_distribution<double> distribution_theta(0.0, 2.0 * PI);
+    std::normal_distribution<double> disk_thickness(0.0, 12.00);
+    std::uniform_real_distribution<double> velocity_variation(0.95, 1.05);
 
-    for (int i = 1; i < particlesCount; i++)
+    for (int i = 1; i < particles_count; i++)
     {
-        const double radius = distributionRadius(generator64);
-        const double theta = distributionTheta(generator64);
+        const double radius = distribution_radius(generator64);
+        const double theta = distribution_theta(generator64);
 
         // Circular position
         const double offsetX = radius * std::cos(theta);
@@ -208,24 +208,24 @@ void ParticlesState::Galaxy()
         // Make the disk thinner vertically
         offsetY *= 0.25;
 
-        X[i] = blackHoleX + offsetX;
-        Y[i] = blackHoleY + offsetY + diskThickness(generator64);
+        X[i] = black_holeX + offsetX;
+        Y[i] = black_holeY + offsetY + disk_thickness(generator64);
 
         // Displacement from black hole
-        const double displacementX = X[i] - blackHoleX;
-        const double displacementY = Y[i] - blackHoleY;
+        const double displacementX = X[i] - black_holeX;
+        const double displacementY = Y[i] - black_holeY;
 
-        const double distanceSquared = displacementX * displacementX + displacementY * displacementY;
-        const double distance = std::sqrt(distanceSquared);
+        const double distance_squared = displacementX * displacementX + displacementY * displacementY;
+        const double distance = std::sqrt(distance_squared);
 
         // Circular orbital velocity
-        double orbitalSpeed = std::sqrt(G * blackHoleMass / distance);
+        double orbital_speed = std::sqrt(G * black_hole_mass / distance);
 
-        orbitalSpeed *= velocityVariation(generator64);
+        orbital_speed *= velocity_variation(generator64);
 
         // Tangential velocity
-        velocityX[i] = -displacementY / distance * orbitalSpeed;
-        velocityY[i] = displacementX / distance * orbitalSpeed;
+        velocityX[i] = -displacementY / distance * orbital_speed;
+        velocityY[i] = displacementX / distance * orbital_speed;
         mass[i] = 1.0;
     }
 }
@@ -233,50 +233,50 @@ void ParticlesState::Galaxy()
 
 
 
-void ParticlesState::Draw()
+void ParticlesState::draw()
 {
-    if (particlesCount <= 0)
+    if (particles_count <= 0)
         return;
 
-    speedSquared = velocityX.array().square() + velocityY.array().square();
-    const double maxSpeedSquared = speedSquared.maxCoeff();
+    speed_squared = velocityX.array().square() + velocityY.array().square();
+    const double max_speed_squared = speed_squared.maxCoeff();
 
     BeginBlendMode(BLEND_ADDITIVE);
-    rlSetTexture(particleTexture.id);
+    rlSetTexture(particle_texture.id);
     rlBegin(RL_QUADS);
 
-    const auto drawGlowQuad = [](float centerX, float centerY, float halfSize, Color tint)
+    const auto draw_glow_quad = [](float centerX, float centerY, float half_size, Color tint)
     {
         rlColor4ub(tint.r, tint.g, tint.b, tint.a);
         rlTexCoord2f(0.0f, 0.0f);
-        rlVertex2f(centerX - halfSize, centerY - halfSize);
+        rlVertex2f(centerX - half_size, centerY - half_size);
         rlTexCoord2f(0.0f, 1.0f);
-        rlVertex2f(centerX - halfSize, centerY + halfSize);
+        rlVertex2f(centerX - half_size, centerY + half_size);
         rlTexCoord2f(1.0f, 1.0f);
-        rlVertex2f(centerX + halfSize, centerY + halfSize);
+        rlVertex2f(centerX + half_size, centerY + half_size);
         rlTexCoord2f(1.0f, 0.0f);
-        rlVertex2f(centerX + halfSize, centerY - halfSize);
+        rlVertex2f(centerX + half_size, centerY - half_size);
     };
 
-    for (int i = 0; i < particlesCount; i++)
+    for (int i = 0; i < particles_count; i++)
     {
         if (i > 0 && i % 1000 == 0)
         {
             rlEnd();
-            rlSetTexture(particleTexture.id);
+            rlSetTexture(particle_texture.id);
             rlBegin(RL_QUADS);
         }
 
-        const Color color = GetParticleColor(speedSquared[i], maxSpeedSquared);
+        const Color color = get_particle_color(speed_squared[i], max_speed_squared);
         const float px = static_cast<float>(X[i]);
         const float py = static_cast<float>(Y[i]);
 
         Color halo = color;
         halo.a = 155;
-        drawGlowQuad(px, py, 6.0f, halo);
+        draw_glow_quad(px, py, 6.0f, halo);
 
         const Color core = ColorLerp(color, WHITE, 0.68f);
-        drawGlowQuad(px, py, 1.45f, core);
+        draw_glow_quad(px, py, 1.45f, core);
     }
 
     rlEnd();
@@ -285,7 +285,7 @@ void ParticlesState::Draw()
 }
 
 
-Color ParticlesState::GetParticleColor(double speedSquared,double maxSpeedSquared) const
+Color ParticlesState::get_particle_color(double speed_squared,double max_speed_squared) const
 {
     static const Color palette[] = {
         {45, 105, 255, 255},
@@ -297,14 +297,14 @@ Color ParticlesState::GetParticleColor(double speedSquared,double maxSpeedSquare
         {255, 245, 225, 255}
     };
 
-    if (maxSpeedSquared <= 0.0)
+    if (max_speed_squared <= 0.0)
     {
         return palette[0];
     }
 
-    const double normalizedSpeedSquared = std::clamp(speedSquared / maxSpeedSquared, 0.0, 1.0);
-    const float palettePosition = static_cast<float>(std::sqrt(normalizedSpeedSquared) * 6.0);
-    const int paletteIndex = std::min(static_cast<int>(palettePosition), 5);
-    const float localT = palettePosition - static_cast<float>(paletteIndex);
-    return ColorLerp(palette[paletteIndex], palette[paletteIndex + 1], localT);
+    const double normalized_speed_squared = std::clamp(speed_squared / max_speed_squared, 0.0, 1.0);
+    const float palette_position = static_cast<float>(std::sqrt(normalized_speed_squared) * 6.0);
+    const int palette_index = std::min(static_cast<int>(palette_position), 5);
+    const float localT = palette_position - static_cast<float>(palette_index);
+    return ColorLerp(palette[palette_index], palette[palette_index + 1], localT);
 }

@@ -16,11 +16,11 @@ Ui::Ui(double dt, double G) :
 {
 }
 
-void Ui::Draw() const
+void Ui::draw() const
 {
     for(Button *button : buttons)
     {
-        button->Draw();
+        button->draw();
     }
  
     DrawText("N BODY PARTICLE SIMULATION", 354, 25, 30, WHITE);
@@ -29,7 +29,7 @@ void Ui::Draw() const
     DrawText("PARTICLE CONFIGURATION", 465, 500, 20, WHITE);
 }
 
-Ui::Settings Ui::Update(Vector2 mouse_position, bool left_click)
+Ui::Settings Ui::update(Vector2 mouse_position, bool left_click)
 {
     int integrator_value = 0;
     int particle_config_value = 0;
@@ -38,7 +38,7 @@ Ui::Settings Ui::Update(Vector2 mouse_position, bool left_click)
 
     for(Button* bttn : buttons)
     {
-        ButtonUpdate(mouse_position, *bttn);
+        button_update(mouse_position, *bttn);
     }
 
     //Selecting Integrator for Initialisation
@@ -62,19 +62,20 @@ Ui::Settings Ui::Update(Vector2 mouse_position, bool left_click)
     return settings;
 }
 
-void Ui::ButtonUpdate(Vector2 mousePosition, Button &button)
+void Ui::button_update(Vector2 mousePosition, Button &button)
 {
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && CheckCollisionPointRec(mousePosition, button.boundary))
     {
-        if (button.start) SimulationBegin();
-        else if (&button == &b_stats && simulation_start == false) ToggleStatistics();
-        else if (button.integrator) SetActiveIntegrator(button);
-        else if (button.algorithm) SetActiveAlgorithm(button);
-        else SetActiveParticleConfiguration(button);
+        if (button.start) simulation_begin();
+        else if (&button == &b_stats && !simulation_start) toggle_statistics();
+        else if (simulation_start) return;
+        else if (button.integrator) set_active_integrator(button);
+        else if (button.algorithm) set_active_algorithm(button);
+        else set_active_particle_configuration(button);
     }
 }
 
-void Ui::ToggleStatistics()
+void Ui::toggle_statistics()
 {
     //Flip boolean state of statistics button
     b_stats.pressed = !b_stats.pressed;
@@ -83,7 +84,7 @@ void Ui::ToggleStatistics()
     else b_stats.colour = RED;
 }
 
-void Ui::SetActiveAlgorithm(Button &button)
+void Ui::set_active_algorithm(Button &button)
 {
     // Turns them all off and then makes the one clicked on
     b_pairwise.pressed = false;
@@ -96,7 +97,7 @@ void Ui::SetActiveAlgorithm(Button &button)
     button.colour = GREEN;
 }
 
-void Ui::SetActiveIntegrator(Button &button)
+void Ui::set_active_integrator(Button &button)
 {
     // Turns them all off and then makes the one clicked on
     b_euler.pressed = false;
@@ -113,7 +114,7 @@ void Ui::SetActiveIntegrator(Button &button)
 
 }
 
-void Ui::SetActiveParticleConfiguration(Button &button)
+void Ui::set_active_particle_configuration(Button &button)
 {
     // Turns them all off and then makes the one clicked on
     b_galaxy.pressed = false;
@@ -129,7 +130,7 @@ void Ui::SetActiveParticleConfiguration(Button &button)
     button.colour = GREEN;
 }
 
-void Ui::SimulationBegin()
+void Ui::simulation_begin()
 {
     if ((b_barnes.pressed || b_pairwise.pressed)
         && (b_rk4.pressed || b_euler.pressed || b_verlet.pressed)
@@ -138,7 +139,7 @@ void Ui::SimulationBegin()
     }
 }
 
-void Ui::DrawStatistics(const Statistics &Stats) const
+void Ui::draw_statistics(const Statistics &stats) const
 {
     const int panelX = 900;
     const int panel_width = 300;
@@ -156,19 +157,19 @@ void Ui::DrawStatistics(const Statistics &Stats) const
     //Potential and kinetic energy
     DrawText("ENERGY", panelX + 20, 90, 18, WHITE);
     DrawLine(panelX + 20, 118, panelX + 280, 118, line_colour);
-    DrawText(TextFormat("Kinetic:  %.2e", Stats.totalKineticEnergy), panelX + 20, 140, 16, text_colour);
-    DrawText(TextFormat("Potential: %.2e", Stats.totalPotentialEnergy), panelX + 20, 168, 16, text_colour);
-    DrawText(TextFormat("Total:     %.2e", Stats.totalEnergy), panelX + 20, 196, 16, text_colour);
-    DrawText(TextFormat("Initial:   %.2e", Stats.initialTotalEnergy), panelX + 20, 224, 16, text_colour);
-    DrawText(TextFormat("Error:     %.2e%%", Stats.energyError), panelX + 20, 252, 16, text_colour);
+    DrawText(TextFormat("Kinetic:  %.2e", stats.total_kinetic_energy), panelX + 20, 140, 16, text_colour);
+    DrawText(TextFormat("Potential: %.2e", stats.total_potential_energy), panelX + 20, 168, 16, text_colour);
+    DrawText(TextFormat("Total:     %.2e", stats.total_energy), panelX + 20, 196, 16, text_colour);
+    DrawText(TextFormat("Initial:   %.2e", stats.initial_total_energy), panelX + 20, 224, 16, text_colour);
+    DrawText(TextFormat("Error:     %.2e%%", stats.energy_error), panelX + 20, 252, 16, text_colour);
 
     //Momentum 
     DrawText("NET MOMENTUM", panelX + 20, 315, 18, WHITE);
     DrawLine(panelX + 20, 343, panelX + 280, 343, line_colour);
-    DrawText(TextFormat("Momentum x:         %.2e", Stats.linearMomentumX), panelX + 20, 365, 16, text_colour);
-    DrawText(TextFormat("Momentum y:         %.2e", Stats.linearMomentumY), panelX + 20, 393, 16, text_colour);
-    DrawText(TextFormat("Initial Momentum x: %.2e", Stats.initialLinearMomentumX), panelX + 20, 421, 16, text_colour);
-    DrawText(TextFormat("Initial Momentum y: %.2e", Stats.initialLinearMomentumY), panelX + 20, 449, 16, text_colour);
-    DrawText(TextFormat("Momentum x Error:   %.2e%%", Stats.linearMomentumErrorX), panelX + 20, 477, 16, text_colour);
-    DrawText(TextFormat("Momentum y Error:   %.2e%%", Stats.linearMomentumErrorY), panelX + 20, 505, 16, text_colour);
+    DrawText(TextFormat("Momentum x:         %.2e", stats.linear_momentumX), panelX + 20, 365, 16, text_colour);
+    DrawText(TextFormat("Momentum y:         %.2e", stats.linear_momentumY), panelX + 20, 393, 16, text_colour);
+    DrawText(TextFormat("Initial Momentum x: %.2e", stats.initial_linear_momentumX), panelX + 20, 421, 16, text_colour);
+    DrawText(TextFormat("Initial Momentum y: %.2e", stats.initial_linear_momentumY), panelX + 20, 449, 16, text_colour);
+    DrawText(TextFormat("Momentum x Error:   %.2e%%", stats.linear_momentum_errorX), panelX + 20, 477, 16, text_colour);
+    DrawText(TextFormat("Momentum y Error:   %.2e%%", stats.linear_momentum_errorY), panelX + 20, 505, 16, text_colour);
 }

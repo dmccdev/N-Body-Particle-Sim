@@ -4,18 +4,18 @@ class Node
 {
 public:
 
-    int particleIndex = -1;
-    int childFirstIndex = -1;
+    int particle_index = -1;
+    int child_first_index = -1;
     
-    double centreMassX = 0;
-    double centreMassY = 0;
+    double centre_massX = 0;
+    double centre_massY = 0;
 
     double mass = 0; 
 
-    double halfWidth;
+    double half_width;
 
-    double squareCenterX;
-    double squareCenterY;
+    double square_centerX;
+    double square_centerY;
 
-    void PrintData() const;
+    void print_data() const;
 };

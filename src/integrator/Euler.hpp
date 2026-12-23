@@ -4,5 +4,5 @@
 class Euler
 {
 public:
-    void Update(ParticlesState &particles, double dt);
+    void update(ParticlesState &particles, double dt);
 };

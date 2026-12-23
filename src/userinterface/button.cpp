@@ -3,7 +3,7 @@
 Button::Button(float x, float y, float width, float height, std::string button_text, Color button_colour, bool button_algorithm, bool button_integrator, bool button_start, bool button_particle_config)
     : boundary{x, y, width, height},
       text(button_text),
-      particleConfig(button_particle_config),
+      particle_config(button_particle_config),
       algorithm(button_algorithm),
       integrator(button_integrator),
       start(button_start)
@@ -11,7 +11,7 @@ Button::Button(float x, float y, float width, float height, std::string button_t
     this->colour = button_colour;
 }
 
-void Button::Draw() const
+void Button::draw() const
 {
     DrawRectangleRec(boundary, colour);
     DrawRectangleLinesEx(boundary, 3.0f, DARKGRAY);

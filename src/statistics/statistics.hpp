@@ -8,52 +8,52 @@ class Statistics
 {
 public:
 int frame_rate;
-const double frameCalculationInterval;
+const double frame_calculation_interval;
 
 const double dt;
 const double G;
-const double epsilon;
-const double epsilonSquared;
+const double EPSILON;
+const double EPSILON_SQUARED;
 
-double totalEnergy;
-double energyError;
+double total_energy;
+double energy_error;
 
-double linearMomentumX;
-double linearMomentumY;
-double linearMomentumErrorX;
-double linearMomentumErrorY;
-
-
-double angularMomentum;
-double angularMomentumError;
-
-double totalKineticEnergy;
-double totalPotentialEnergy;
-
-double initialTotalKineticEnergy;
-double initialTotalPotentialEnergy;
-double initialTotalEnergy;
-
-double initialLinearMomentumX;
-double initialLinearMomentumY;
-
-double initialAngularMomentum;
+double linear_momentumX;
+double linear_momentumY;
+double linear_momentum_errorX;
+double linear_momentum_errorY;
 
 
-Statistics(double dt, double G, double frameCalculationInterval, double epsilon);
+double angular_momentum;
+double angular_momentum_error;
 
-void calculateStatistics(const ParticlesState &particles);
-void updateStatistics(const ParticlesState &particles, int &frameCounter);
-void getInitialParticleState(const ParticlesState &particles);
+double total_kinetic_energy;
+double total_potential_energy;
+
+double initial_total_kinetic_energy;
+double initial_total_potential_energy;
+double initial_total_energy;
+
+double initial_linear_momentumX;
+double initial_linear_momentumY;
+
+double initial_angular_momentum;
+
+
+Statistics(double dt, double G, double frame_calculation_interval, double EPSILON);
+
+void calculate_statistics(const ParticlesState &particles);
+void update_statistics(const ParticlesState &particles, int &frame_counter);
+void get_initial_particle_state(const ParticlesState &particles);
 
 private:
-Vec initialPositionX;
-Vec initialPositionY;
-Vec initialVelocityX;
-Vec initialVelocityY;
-Vec initialMass;
-bool initialStateCaptured = false;
-bool initialStatisticsCalculated = false;
+Vec initial_positionX;
+Vec initial_positionY;
+Vec initial_velocityX;
+Vec initial_velocityY;
+Vec initial_mass;
+bool initial_state_captured = false;
+bool initial_statistics_calculated = false;
 
-void calculateInitialStatistics();
+void calculate_initial_statistics();
 };

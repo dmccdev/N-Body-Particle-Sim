@@ -1,65 +1,65 @@
-#include "RK4.hpp"
+#include "Rk4.hpp"
 
 
-RK4::RK4(int numberOfParticles) :
-virtualX(numberOfParticles),
-virtualY(numberOfParticles),
-Kv1X(numberOfParticles), Kv1Y(numberOfParticles), Kr1X(numberOfParticles), Kr1Y(numberOfParticles),
-Kv2X(numberOfParticles), Kv2Y(numberOfParticles), Kr2X(numberOfParticles), Kr2Y(numberOfParticles),
-Kv3X(numberOfParticles), Kv3Y(numberOfParticles), Kr3X(numberOfParticles), Kr3Y(numberOfParticles),
-Kv4X(numberOfParticles), Kv4Y(numberOfParticles), Kr4X(numberOfParticles), Kr4Y(numberOfParticles)
+Rk4::Rk4(int number_of_particles) :
+virtualX(number_of_particles),
+virtualY(number_of_particles),
+kv1X(number_of_particles), kv1Y(number_of_particles), kr1X(number_of_particles), kr1Y(number_of_particles),
+kv2X(number_of_particles), kv2Y(number_of_particles), kr2X(number_of_particles), kr2Y(number_of_particles),
+kv3X(number_of_particles), kv3Y(number_of_particles), kr3X(number_of_particles), kr3Y(number_of_particles),
+kv4X(number_of_particles), kv4Y(number_of_particles), kr4X(number_of_particles), kr4Y(number_of_particles)
 {
 
 }
 
-void RK4::UpdateVirtualPosition(const ParticlesState &particles, const Vec &particleSlopeX, const Vec &particleSlopeY, double dt) //Private
+void Rk4::update_virtual_position(const ParticlesState &particles, const Vec &particle_slopeX, const Vec &particle_slopeY, double dt) //Private
 
 {
-    virtualX = particles.X + dt * particleSlopeX;
-    virtualY = particles.Y + dt * particleSlopeY;
+    virtualX = particles.X + dt * particle_slopeX;
+    virtualY = particles.Y + dt * particle_slopeY;
 }
 
-void RK4::CalculateSlopes(const ParticlesState &particles, double dt) //Private
+void Rk4::calculate_slopes(const ParticlesState &particles, double dt) //Private
 
 {
     //K1
-    Kv1X = particles.accelerationX;
-    Kv1Y = particles.accelerationY;
-    Kr1X = particles.velocityX;
-    Kr1Y = particles.velocityY;
-    UpdateVirtualPosition(particles, Kr1X, Kr1Y, dt/2);
+    kv1X = particles.accelerationX;
+    kv1Y = particles.accelerationY;
+    kr1X = particles.velocityX;
+    kr1Y = particles.velocityY;
+    update_virtual_position(particles, kr1X, kr1Y, dt/2);
     
 
     //K2
 
-    Kr2X = particles.velocityX + dt/2 * Kv1X;
-    Kr2Y = particles.velocityY + dt/2 * Kv1Y;
-    UpdateVirtualPosition(particles, Kr2X, Kr2Y, dt/2);
+    kr2X = particles.velocityX + dt/2 * kv1X;
+    kr2Y = particles.velocityY + dt/2 * kv1Y;
+    update_virtual_position(particles, kr2X, kr2Y, dt/2);
 
 
     //K3
 
-    Kr3X = particles.velocityX + dt/2 * Kv2X;
-    Kr3Y = particles.velocityY + dt/2 * Kv2Y;
-    UpdateVirtualPosition(particles, Kr3X, Kr3Y, dt);
+    kr3X = particles.velocityX + dt/2 * kv2X;
+    kr3Y = particles.velocityY + dt/2 * kv2Y;
+    update_virtual_position(particles, kr3X, kr3Y, dt);
 
     //K4
     
-    Kr4X = particles.velocityX + dt * Kv3X;
-    Kr4Y = particles.velocityY + dt * Kv3Y;
+    kr4X = particles.velocityX + dt * kv3X;
+    kr4Y = particles.velocityY + dt * kv3Y;
 }
 
 
-void RK4::Update(ParticlesState &particles, double dt) //Public
+void Rk4::update(ParticlesState &particles, double dt) //Public
 {
-    CalculateSlopes(particles, dt);
+    calculate_slopes(particles, dt);
 
 
-    //Uses RK4 Formula
-    particles.X += (Kr1X + 2*Kr2X + 2*Kr3X + Kr4X) * dt/6;
-    particles.Y += (Kr1Y + 2*Kr2Y+ 2*Kr3Y + Kr4Y) * dt/6;
+    //Uses Rk4 Formula
+    particles.X += (kr1X + 2*kr2X + 2*kr3X + kr4X) * dt/6;
+    particles.Y += (kr1Y + 2*kr2Y+ 2*kr3Y + kr4Y) * dt/6;
 
-    particles.velocityX += (Kv1X + 2*Kv2X + 2*Kv3X + Kv4X) * dt/6;
-    particles.velocityY += (Kv1Y + 2*Kv2Y+ 2*Kv3Y + Kv4Y) * dt/6;
+    particles.velocityX += (kv1X + 2*kv2X + 2*kv3X + kv4X) * dt/6;
+    particles.velocityY += (kv1Y + 2*kv2Y+ 2*kv3Y + kv4Y) * dt/6;
 }
 

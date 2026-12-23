@@ -6,18 +6,18 @@
 
 using Vec = Eigen::VectorXd;
 
-class RK4
+class Rk4
 {
 public:
     Vec virtualX;
     Vec virtualY;
-    Vec Kv1X, Kv1Y, Kr1X, Kr1Y;
-    Vec Kv2X, Kv2Y, Kr2X, Kr2Y;
-    Vec Kv3X, Kv3Y, Kr3X, Kr3Y;
-    Vec Kv4X, Kv4Y, Kr4X, Kr4Y;
-    RK4(int numberOfParticles);
-    void Update(ParticlesState &particles, double dt);
-    void UpdateVirtualPosition(const ParticlesState &particles, const Vec &particleSlopeX, const Vec &particleSlopeY, double dt);
+    Vec kv1X, kv1Y, kr1X, kr1Y;
+    Vec kv2X, kv2Y, kr2X, kr2Y;
+    Vec kv3X, kv3Y, kr3X, kr3Y;
+    Vec kv4X, kv4Y, kr4X, kr4Y;
+    Rk4(int number_of_particles);
+    void update(ParticlesState &particles, double dt);
+    void update_virtual_position(const ParticlesState &particles, const Vec &particle_slopeX, const Vec &particle_slopeY, double dt);
 private:
-    void CalculateSlopes(const ParticlesState &particles, double dt);
+    void calculate_slopes(const ParticlesState &particles, double dt);
 };

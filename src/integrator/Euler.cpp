@@ -1,7 +1,7 @@
 #include "Euler.hpp"
 
 
-void Euler::Update(ParticlesState &particles, double dt)
+void Euler::update(ParticlesState &particles, double dt)
 {
     particles.velocityX += particles.accelerationX * dt;
     particles.velocityY += particles.accelerationY * dt;

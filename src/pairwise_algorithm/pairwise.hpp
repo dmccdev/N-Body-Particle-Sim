@@ -13,28 +13,28 @@ class Pairwise
 {
 public:
 
-    Euler EulerIntegrator;
-    Verlet VerletIntegrator;
-    RK4 RK4Integrator;
-    Statistics Stats;
+    Euler euler_integrator;
+    Verlet verlet_integrator;
+    Rk4 rk4_integrator;
+    Statistics stats;
 
     ParticlesState particles;
-    Pairwise(int particlesCount, int integratorNumber, int particleConfigNumber, double dt);
-    void InitialiseParticles();
-    void Update(bool statisticsEnabled);
+    Pairwise(int particles_count, int integrator_number, int particle_config_number, double dt);
+    void initialise_particles();
+    void update(bool statistics_enabled);
 
-    void CalculateAccelerations(const Vec &positionX, const Vec &positionY, Vec &accelerationX, Vec &accelerationY, const Vec &mass) const;
-    std::array<double, 2> CalculateAcceleration(double displacementX, double displacementY) const;
+    void calculate_accelerations(const Vec &positionX, const Vec &positionY, Vec &accelerationX, Vec &accelerationY, const Vec &mass) const;
+    std::array<double, 2> calculate_acceleration(double displacementX, double displacementY) const;
 
-    const int particlesCount;
-    const int integratorNumber;
-    const int particleConfigNumber;
-    int frameCounter = 0;
+    const int particles_count;
+    const int integrator_number;
+    const int particle_config_number;
+    int frame_counter = 0;
 
     const double dt;
     static constexpr double G = 1.0;
     static constexpr double epsilon = 0.5;
-    static constexpr double epsilonSquared = epsilon*epsilon;
+    static constexpr double epsilon_squared = epsilon*epsilon;
 
 
 };
