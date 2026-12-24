@@ -42,9 +42,9 @@ void Statistics::calculate_statistics(const ParticlesState &particles)
 
 
     //Calculating Potential Energy
-    for(int i = 0;  i < particles.particles_count; i++)
+    for(int i{0};  i < particles.particles_count; i++)
     {
-        for(int j = i + 1; j < particles.particles_count; j++)
+        for(int j{i + 1}; j < particles.particles_count; j++)
         {   
             const double displacementX = particles.X[j] - particles.X[i];
             const double displacementY = particles.Y[j] - particles.Y[i];
@@ -104,7 +104,7 @@ void Statistics::calculate_initial_statistics()
     linear_momentum_errorX = 0.0;
     linear_momentum_errorY = 0.0;   
 
-    const int number_of_particles = initial_mass.size();
+    const int number_of_particles { static_cast<int>(initial_mass.size()) };
 
     //Calculating Inital Linear Momentum and Initial Total Kinetic Energy
     #pragma omp parallel for reduction(+:initial_linear_momentumX,initial_linear_momentumY,initial_angular_momentum,initial_total_kinetic_energy)
@@ -119,14 +119,14 @@ void Statistics::calculate_initial_statistics()
 
 
     //Calculating Initial Potential Energy
-    for(int i = 0;  i < number_of_particles; i++)
+    for(int i{0};  i < number_of_particles; i++)
     {
-        for(int j = i + 1; j < number_of_particles; j++)
+        for(int j{i + 1}; j < number_of_particles; j++)
         {   
-            const double displacementX = initial_positionX[j] - initial_positionX[i];
-            const double displacementY = initial_positionY[j] - initial_positionY[i];
+            const double displacementX { initial_positionX[j] - initial_positionX[i] };
+            const double displacementY { initial_positionY[j] - initial_positionY[i] };
 
-            const double distance_squared = displacementX*displacementX + displacementY*displacementY;
+            const double distance_squared { displacementX*displacementX + displacementY*displacementY };
             if(distance_squared > 0)
             {
                 initial_total_potential_energy -= G * initial_mass[i] * initial_mass[j] / std::sqrt(distance_squared + EPSILON_SQUARED); 

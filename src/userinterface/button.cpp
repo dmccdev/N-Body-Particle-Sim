@@ -16,10 +16,10 @@ void Button::draw() const
     DrawRectangleRec(boundary, colour);
     DrawRectangleLinesEx(boundary, 3.0f, DARKGRAY);
 
-    const Vector2 text_dim = MeasureTextEx(GetFontDefault(), text.c_str(), 30.0f, 1.0f);
+    const Vector2 text_dim { MeasureTextEx(GetFontDefault(), text.c_str(), 30.0f, 1.0f) };
 
-    const float button_textX = boundary.x + (boundary.width - text_dim.x) / 2;
-    const float button_textY = boundary.y + (boundary.height - text_dim.y) / 2;
+    const float button_textX { boundary.x + (boundary.width - text_dim.x) / 2 };
+    const float button_textY { boundary.y + (boundary.height - text_dim.y) / 2 };
 
     DrawTextEx(GetFontDefault() ,text.c_str(), Vector2{button_textX, button_textY}, 30.0f, 1.0f, WHITE);
 }

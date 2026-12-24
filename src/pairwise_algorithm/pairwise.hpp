@@ -26,15 +26,15 @@ public:
     void calculate_accelerations(const Vec &positionX, const Vec &positionY, Vec &accelerationX, Vec &accelerationY, const Vec &mass) const;
     std::array<double, 2> calculate_acceleration(double displacementX, double displacementY) const;
 
-    const int particles_count;
-    const int integrator_number;
-    const int particle_config_number;
-    int frame_counter = 0;
+    const int particles_count {};
+    const int integrator_number {};
+    const int particle_config_number {};
+    int frame_counter { 0 };
 
     const double dt;
-    static constexpr double G = 1.0;
-    static constexpr double epsilon = 0.5;
-    static constexpr double epsilon_squared = epsilon*epsilon;
+    static constexpr double G { 1.0 };
+    static constexpr double EPSILON { 0.5 };
+    static constexpr double EPSILON_SQUARED { EPSILON*EPSILON };
 
 
 };

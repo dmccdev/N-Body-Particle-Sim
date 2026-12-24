@@ -26,18 +26,18 @@ public:
 
     void calculate_acceleration(int node_index, int particle_index, const Vec &positionX, const Vec &positionY, Vec &accelerationX, Vec &accelerationY, const Vec &mass) const;
 
-    const int particle_count;
-    const int integrator_number;
-    const int particle_config_number;
-    int frame_counter = 0;
+    const int particle_count {};
+    const int integrator_number {};
+    const int particle_config_number {};
+    int frame_counter { 0 };
 
-    const double dt;
-    static constexpr double G = 1.0;
+    const double dt {};
+    static constexpr double G { 1.0 };
 
-    static constexpr double EPSILON = 0.5;
-    static constexpr double EPSILON_SQUARED = EPSILON*EPSILON;
+    static constexpr double EPSILON { 0.5 };
+    static constexpr double EPSILON_SQUARED { EPSILON*EPSILON };
 
-    static constexpr double THETA = 0.5;
-    static constexpr double THETA_SQUARED = THETA*THETA;
+    static constexpr double THETA { 0.5 };
+    static constexpr double THETA_SQUARED { THETA*THETA };
 
 };

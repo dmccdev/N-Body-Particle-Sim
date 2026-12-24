@@ -49,19 +49,13 @@ void Pairwise::initialise_particles()
 
 void Pairwise::update(bool statistics_enabled)
 {
-    if (statistics_enabled)
-    {
-        frame_counter++;
-    }
+    if (statistics_enabled) ++frame_counter;
 
     switch(integrator_number)
     {
     case 1: //Euler
-
         calculate_accelerations(particles.X, particles.Y, particles.accelerationX, particles.accelerationY, particles.mass);
-
         euler_integrator.update(particles, dt);
-
         particles.draw();
         break;
 
@@ -117,33 +111,29 @@ void Pairwise::update(bool statistics_enabled)
         particles.draw();
         break;
     }
-    if (statistics_enabled)
-    {
-        stats.update_statistics(particles, frame_counter);
-    }
+    if (statistics_enabled) stats.update_statistics(particles, frame_counter);
 }
 
 
 void Pairwise::calculate_accelerations(const Vec &positionX, const Vec &positionY, Vec &accelerationX, Vec &accelerationY, const Vec &mass) const
 
 {
-    const int number_of_particles = positionX.size();
+    const int number_of_particles { static_cast<int>( positionX.size() ) };
     accelerationX.setZero();
     accelerationY.setZero();
 
     #pragma omp parallel for
-
     for(int i = 0;  i < number_of_particles; i++)
     {
-        for(int j = i + 1; j < number_of_particles; j++)
+        for(int j{i + 1}; j < number_of_particles; j++)
         {   
-            const double displacementX = positionX[j] - positionX[i];
-            const double displacementY = positionY[j] - positionY[i];
+            const double displacementX { positionX[j] - positionX[i] };
+            const double displacementY { positionY[j] - positionY[i] };
 
-            const std::array<double, 2> delta_accelerations = calculate_acceleration(displacementX, displacementY);
+            const std::array<double, 2> delta_accelerations { calculate_acceleration(displacementX, displacementY) };
 
-            const double delta_accelerationX = delta_accelerations[0];
-            const double delta_accelerationY = delta_accelerations[1];
+            const double delta_accelerationX { delta_accelerations[0] };
+            const double delta_accelerationY { delta_accelerations[1] };
 
             accelerationX[i] += mass[j] * delta_accelerationX;
             accelerationY[i] += mass[j] * delta_accelerationY;
@@ -157,12 +147,12 @@ void Pairwise::calculate_accelerations(const Vec &positionX, const Vec &position
 std::array<double, 2> Pairwise::calculate_acceleration(double displacementX, double displacementY) const
 
 {
-    const double distance_squared = displacementX*displacementX + displacementY*displacementY;
-    const double denominator =  (distance_squared + epsilon_squared);
-    const double factor = G / std::sqrt(denominator*denominator*denominator);
-    const double delta_accelerationX = factor * displacementX;
-    const double delta_accelerationY = factor * displacementY;
+    const double distance_squared { displacementX*displacementX + displacementY*displacementY };
+    const double denominator { distance_squared + EPSILON_SQUARED };
+    const double factor { G / std::sqrt(denominator*denominator*denominator) };
+    const double delta_accelerationX { factor * displacementX };
+    const double delta_accelerationY { factor * displacementY };
 
-    return std::array<double, 2> {delta_accelerationX, delta_accelerationY};
+    return std::array<double, 2> { delta_accelerationX, delta_accelerationY };
 }
 

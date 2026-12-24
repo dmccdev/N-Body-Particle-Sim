@@ -31,10 +31,10 @@ void Ui::draw() const
 
 Ui::Settings Ui::update(Vector2 mouse_position, bool left_click)
 {
-    int integrator_value = 0;
-    int particle_config_value = 0;
-    int algorithm_value = 0;
-    Ui::Settings settings;
+    int integrator_value { 0 };
+    int particle_config_value { 0 };
+    int algorithm_value { 0 };
+    Ui::Settings settings {};
 
     for(Button* bttn : buttons)
     {
@@ -88,7 +88,7 @@ void Ui::set_active_algorithm(Button &button)
 {
     // Turns them all off and then makes the one clicked on
     b_pairwise.pressed = false;
-    b_pairwise.colour = RED;
+    b_pairwise.colour = RED ;
 
     b_barnes.pressed = false;
     b_barnes.colour = RED;
@@ -141,13 +141,13 @@ void Ui::simulation_begin()
 
 void Ui::draw_statistics(const Statistics &stats) const
 {
-    const int panelX = 900;
-    const int panel_width = 300;
-    const int panel_height = 900;
+    const int panelX { 900 };
+    const int panel_width { 300 };
+    const int panel_height { 900 };
 
-    const Color background_colour = { 45, 45, 48, 255 };
-    const Color line_colour = { 100, 100, 105, 255 };
-    const Color text_colour = { 210, 210, 215, 255 };
+    const Color background_colour { 45, 45, 48, 255 };
+    const Color line_colour { 100, 100, 105, 255 };
+    const Color text_colour { 210, 210, 215, 255 };
 
     DrawRectangle(panelX, 0, panel_width, panel_height, background_colour);
 

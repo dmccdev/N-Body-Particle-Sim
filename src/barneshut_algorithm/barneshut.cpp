@@ -146,15 +146,15 @@ void BarnesHut::calculate_acceleration(int node_index, int particle_index, const
                 return;
             }
 
-            const double displacementX = positionX[existing_particle_index] - positionX[particle_index];
-            const double displacementY = positionY[existing_particle_index] - positionY[particle_index];
+            const double displacementX { positionX[existing_particle_index] - positionX[particle_index] };
+            const double displacementY { positionY[existing_particle_index] - positionY[particle_index] };
 
-            const double distance_squared = displacementX*displacementX + displacementY*displacementY;
-            const double denominator =  (distance_squared + EPSILON_SQUARED);
-            const double factor = G / std::sqrt(denominator*denominator*denominator) * mass[existing_particle_index];
+            const double distance_squared { displacementX*displacementX + displacementY*displacementY };
+            const double denominator { (distance_squared + EPSILON_SQUARED) };
+            const double factor { G / std::sqrt(denominator*denominator*denominator) * mass[existing_particle_index] };
 
-            const double delta_accelerationX = factor * displacementX;
-            const double delta_accelerationY = factor * displacementY;
+            const double delta_accelerationX { factor * displacementX };
+            const double delta_accelerationY { factor * displacementY };
 
             accelerationX[particle_index] += delta_accelerationX;
             accelerationY[particle_index] += delta_accelerationY;
@@ -165,14 +165,14 @@ void BarnesHut::calculate_acceleration(int node_index, int particle_index, const
     //Node internal
     else
     {            
-        const double displacementX = quadtree.nodes[node_index].centre_massX - positionX[particle_index];
-        const double displacementY = quadtree.nodes[node_index].centre_massY - positionY[particle_index];
+        const double displacementX { quadtree.nodes[node_index].centre_massX - positionX[particle_index] };
+        const double displacementY { quadtree.nodes[node_index].centre_massY - positionY[particle_index] };
 
-        const double distance_squared = displacementX*displacementX + displacementY*displacementY;
+        const double distance_squared { displacementX*displacementX + displacementY*displacementY };
  
         if(distance_squared == 0.0)
         {
-            const int child_index = quadtree.nodes[node_index].child_first_index;
+            const int child_index { quadtree.nodes[node_index].child_first_index };
             calculate_acceleration(child_index, particle_index, positionX, positionY, accelerationX, accelerationY, mass);
             calculate_acceleration(child_index+1, particle_index, positionX, positionY, accelerationX, accelerationY, mass);
             calculate_acceleration(child_index+2, particle_index, positionX, positionY, accelerationX, accelerationY, mass);
@@ -180,16 +180,16 @@ void BarnesHut::calculate_acceleration(int node_index, int particle_index, const
             return;  
         }
 
-        const double ratio = (4*quadtree.nodes[node_index].half_width*quadtree.nodes[node_index].half_width)/distance_squared;
+        const double ratio = { (4*quadtree.nodes[node_index].half_width*quadtree.nodes[node_index].half_width) / distance_squared };
 
 
         if(ratio < THETA_SQUARED)
         {
-            const double denominator =  (distance_squared + EPSILON_SQUARED);
-            const double factor = G / sqrt(denominator*denominator*denominator) * quadtree.nodes[node_index].mass;
+            const double denominator { distance_squared + EPSILON_SQUARED };
+            const double factor { G / sqrt(denominator*denominator*denominator) * quadtree.nodes[node_index].mass };
 
-            const double delta_accelerationX = factor * displacementX;
-            const double delta_accelerationY = factor * displacementY;
+            const double delta_accelerationX { factor * displacementX };
+            const double delta_accelerationY { factor * displacementY };
 
             accelerationX[particle_index] += delta_accelerationX;
             accelerationY[particle_index] += delta_accelerationY;
@@ -197,7 +197,7 @@ void BarnesHut::calculate_acceleration(int node_index, int particle_index, const
         }
         else 
         {
-            const int child_index = quadtree.nodes[node_index].child_first_index;
+            const int child_index { quadtree.nodes[node_index].child_first_index };
             calculate_acceleration(child_index, particle_index, positionX, positionY, accelerationX, accelerationY, mass);
             calculate_acceleration(child_index+1, particle_index, positionX, positionY, accelerationX, accelerationY, mass);
             calculate_acceleration(child_index+2, particle_index, positionX, positionY, accelerationX, accelerationY, mass);

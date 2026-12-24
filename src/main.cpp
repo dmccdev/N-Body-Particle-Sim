@@ -1,5 +1,4 @@
 #include <raylib.h>
-#include <iostream>
 #include "pairwise_algorithm/pairwise.hpp"
 #include <memory>
 #include <barneshut_algorithm/barneshut.hpp>
@@ -11,7 +10,7 @@ int main()
     InitWindow(1200, 900, "particlesim2");
     SetTargetFPS(60);
 
-    const double dt = 0.01;
+    const double dt { 0.01 };
 
     std::unique_ptr<Pairwise> algorithm_pairwise = nullptr;
     std::unique_ptr<BarnesHut> algorithm_barneshut = nullptr;
@@ -22,7 +21,7 @@ int main()
         BeginDrawing();
         ClearBackground(BLACK);
                 
-        Ui::Settings settings = ui.update(GetMousePosition(), IsMouseButtonPressed(MOUSE_LEFT_BUTTON));
+        Ui::Settings settings { ui.update(GetMousePosition(), IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) };
 
 
         if(settings.start_requested && algorithm_pairwise == nullptr && algorithm_barneshut == nullptr)
@@ -53,13 +52,9 @@ int main()
                 if(ui.b_stats.pressed) ui.draw_statistics(algorithm_pairwise->stats);
             }   
         }
-        else 
-        {
-            ui.draw();
-        }
+        else ui.draw();
+
         DrawFPS(820, 0);
-
-
         EndDrawing();
     }
 }

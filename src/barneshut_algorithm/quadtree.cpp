@@ -12,8 +12,8 @@ QuadTree::QuadTree()
 
 int QuadTree::assign_quadrant(int node_index, double particleX, double particleY) const
 {
-    const bool above = particleY < nodes[node_index].square_centerY;
-    const bool right = particleX >= nodes[node_index].square_centerX;
+    const bool above { particleY < nodes[node_index].square_centerY };
+    const bool right { particleX >= nodes[node_index].square_centerX };
 
     if(above && !right)
         {return 0;}
@@ -46,7 +46,7 @@ void QuadTree::build_tree(const ParticlesState &particles, int center_screenX, i
     nodes[root_index].square_centerY = center_screenY;
     nodes[root_index].half_width = center_screenX;
 
-    for(int particle_index = 0; particle_index < particles.particles_count; particle_index++)
+    for(int particle_index { 0 }; particle_index < particles.particles_count; particle_index++)
     {
         insert(root_index, particle_index, particles);
     }
@@ -57,15 +57,15 @@ void QuadTree::build_tree(const ParticlesState &particles, int center_screenX, i
 
 void QuadTree::subdivide(int node_index)
 {
-    const int next_available_index = nodes.size(); //The final index
+    const int next_available_index { static_cast<int>(nodes.size()) }; //The final index
 
     nodes.resize(nodes.size() + 4);
     nodes[node_index].child_first_index = next_available_index;
 
-    const double parent_square_centerX = nodes[node_index].square_centerX;
-    const double parent_square_centerY = nodes[node_index].square_centerY;
-    const double parent_half_width = nodes[node_index].half_width;
-    const double child_half_width = parent_half_width * 0.5;
+    const double parent_square_centerX { nodes[node_index].square_centerX };
+    const double parent_square_centerY { nodes[node_index].square_centerY };
+    const double parent_half_width { nodes[node_index].half_width };
+    const double child_half_width { parent_half_width * 0.5 };
 
     //Initialise Children Nodes
     nodes[next_available_index].square_centerX = parent_square_centerX - child_half_width;
@@ -109,10 +109,10 @@ void QuadTree::insert(int node_index, int particle_index, const ParticlesState &
                 return;
             }
             subdivide(node_index);
-            const int existing_particle_index = nodes[node_index].particle_index;
-            nodes[node_index].particle_index = -1; //Make parent node empty again
-            const int existing_quadrant_number = assign_quadrant(node_index, particles.X[existing_particle_index], particles.Y[existing_particle_index]);
-            const int quadrant_number = assign_quadrant(node_index, particles.X[particle_index], particles.Y[particle_index]);
+            const int existing_particle_index { nodes[node_index].particle_index };
+            nodes[node_index].particle_index = -1 ; //Make parent node empty again
+            const int existing_quadrant_number { assign_quadrant(node_index, particles.X[existing_particle_index], particles.Y[existing_particle_index]) };
+            const int quadrant_number { assign_quadrant(node_index, particles.X[particle_index], particles.Y[particle_index]) };
 
 
             insert(nodes[node_index].child_first_index + existing_quadrant_number, existing_particle_index, particles);
@@ -122,18 +122,18 @@ void QuadTree::insert(int node_index, int particle_index, const ParticlesState &
     //Node internal
     else
     {
-        const int quadrantNumber = assign_quadrant(node_index, particles.X[particle_index], particles.Y[particle_index]);
+        const int quadrantNumber { assign_quadrant(node_index, particles.X[particle_index], particles.Y[particle_index]) };
         insert(nodes[node_index].child_first_index + quadrantNumber, particle_index, particles);
     }
 }
 
 bool QuadTree::check_inside_node_quadrant(int node_index, double particleX, double particleY) const
 {
-    const bool left = nodes[node_index].square_centerX - nodes[node_index].half_width >= particleX;
-    const bool right = nodes[node_index].square_centerX + nodes[node_index].half_width < particleX;
-    const bool above = nodes[node_index].square_centerY - nodes[node_index].half_width >= particleY;
-    const bool below = nodes[node_index].square_centerY + nodes[node_index].half_width < particleY;
-    const bool insideX =  !left && !right && !above && !below;
+    const bool left { nodes[node_index].square_centerX - nodes[node_index].half_width >= particleX };
+    const bool right { nodes[node_index].square_centerX + nodes[node_index].half_width < particleX };
+    const bool above { nodes[node_index].square_centerY - nodes[node_index].half_width >= particleY };
+    const bool below { nodes[node_index].square_centerY + nodes[node_index].half_width < particleY };
+    const bool insideX { !left && !right && !above && !below };
 
     return insideX;
 }
@@ -161,7 +161,7 @@ void QuadTree::calculate_node_centres_of_mass(int node_index, const ParticlesSta
     {
         //Recursive - call function for child nodes
 
-        const int child_index = nodes[node_index].child_first_index;
+        const int child_index { nodes[node_index].child_first_index };
         calculate_node_centres_of_mass(child_index, particles);
         calculate_node_centres_of_mass(child_index+1, particles);
         calculate_node_centres_of_mass(child_index+2, particles);
@@ -197,22 +197,20 @@ void QuadTree::calculate_node_centres_of_mass(int node_index, const ParticlesSta
 
 
 
-void QuadTree::print_data(const ParticlesState &particles) const //Function exists for debugging
+void QuadTree::print_data(const ParticlesState &particles) const //Function for debugging
 {
     std::cout << "Particles acceleration: " << '\n';
-    for(int i = 0; i < number_of_particles; i++)
+    for(int i{0}; i < number_of_particles; i++)
     {
         std::cout << particles.accelerationX[i] << ", " << particles.accelerationY[i] << '\n';
     }
-
     std::cout << "Particles velocity: " << '\n';
-    for(int i = 0; i < number_of_particles; i++)
+    for(int i{0}; i < number_of_particles; i++)
     {
         std::cout << particles.velocityX[i] << ", " << particles.velocityY[i] << '\n';
     }
-
     std::cout << "Particles position: " << '\n';
-    for(int i = 0; i < number_of_particles; i++)
+    for(int i{0}; i < number_of_particles; i++)
     {
         std::cout << particles.X[i] << ", " << particles.Y[i] << '\n';
     }

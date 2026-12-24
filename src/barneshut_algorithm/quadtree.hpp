@@ -11,7 +11,7 @@ public:
 
     QuadTree();
 
-    int number_of_particles;
+    int number_of_particles {};
     std::vector<Node> nodes;
     
     void build_tree(const ParticlesState &particles, int center_screenX, int center_screenY);
@@ -28,6 +28,6 @@ public:
 
 private:
 
-    static constexpr int root_index = 0;
+    static constexpr int root_index { 0 };
 };
 

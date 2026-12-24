@@ -9,11 +9,11 @@ public:
 
     struct Settings
     {
-        bool start_requested = false;
-        int algorithm_value = 0;
-        int integrator_value = 0;
-        int particle_config_value = 0;
-        bool statistics = false;
+        bool start_requested { false };
+        int algorithm_value { 0 };
+        int integrator_value { 0 };
+        int particle_config_value { 0 };
+        bool statistics { false };
     };
 
     Button b_barnes;
@@ -32,8 +32,8 @@ public:
     Button b_start;
 
 
-    std::vector<Button*> buttons = {&b_barnes, &b_pairwise, &b_euler, &b_verlet, &b_rk4, &b_galaxy, &b_single_star, &b_binary_star, &b_stats, &b_start};
-    bool simulation_start;
+    std::vector<Button*> buttons {&b_barnes, &b_pairwise, &b_euler, &b_verlet, &b_rk4, &b_galaxy, &b_single_star, &b_binary_star, &b_stats, &b_start};
+    bool simulation_start {};
 
     Ui(double dt, double G);
     void draw() const;
