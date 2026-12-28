@@ -3,7 +3,7 @@
 #include "particlestate/ParticlesState.hpp"
 #include "integrator/Euler.hpp"
 #include "integrator/Verlet.hpp"
-#include "integrator/RK4.hpp"
+#include "integrator/Rk4.hpp"
 #include "statistics/statistics.hpp"
 
 

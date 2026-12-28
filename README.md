@@ -225,8 +225,6 @@ particlesim/
 │       ├── RK4.hpp
 │       └── RK4.cpp
 │
-├── third_party/
-│   └── Eigen/
 │
 ├── CMakeLists.txt
 └── README.md
@@ -243,9 +241,8 @@ particlesim/
 - Git
 - OpenMP
 
-Raylib is downloaded and configured automatically by CMake.
+Raylib and Eigen are downloaded and configured automatically by CMake.
 
-Eigen is included in the project's `third_party` directory.
 
 ## Clone
 

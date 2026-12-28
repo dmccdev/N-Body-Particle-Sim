@@ -78,7 +78,6 @@ add_executable(particlesim
 
 # Include directories
 target_include_directories(particlesim PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/third_party
     ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
 

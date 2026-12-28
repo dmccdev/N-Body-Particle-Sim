@@ -57,4 +57,6 @@ int main()
         DrawFPS(820, 0);
         EndDrawing();
     }
+
+    return 0;
 }
