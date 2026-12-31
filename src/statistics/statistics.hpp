@@ -52,8 +52,8 @@ Vec initial_positionY {};
 Vec initial_velocityX {};
 Vec initial_velocityY {};
 Vec initial_mass {}; 
-bool initial_state_captured { false };
-bool initial_statistics_calculated { false };
+bool is_initial_state_captured { false };
+bool is_initial_statistics_calculated { false };
 
 void calculate_initial_statistics();
 };

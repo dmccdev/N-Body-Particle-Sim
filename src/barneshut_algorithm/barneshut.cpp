@@ -130,10 +130,10 @@ void BarnesHut::update(bool statistics_enabled)
 void BarnesHut::calculate_acceleration(int node_index, int particle_index, const Vec &positionX, const Vec &positionY, Vec &accelerationX, Vec &accelerationY, const Vec &mass) const
 {
     //Node External
-    if(quadtree.external(node_index))
+    if(quadtree.is_external(node_index))
     {
         //Node empty
-        if(quadtree.empty(node_index))
+        if(quadtree.is_empty(node_index))
         {
             return;
         }

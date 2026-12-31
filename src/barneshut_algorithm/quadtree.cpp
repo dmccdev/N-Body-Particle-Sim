@@ -25,12 +25,12 @@ int QuadTree::assign_quadrant(int node_index, double particleX, double particleY
         {return 3;}
 }
 
-bool QuadTree::empty(int node_index) const
+bool QuadTree::is_empty(int node_index) const
 {
     return (nodes[node_index].particle_index == -1);
 }
 
-bool QuadTree::external(int node_index) const
+bool QuadTree::is_external(int node_index) const
 {
     return (nodes[node_index].child_first_index == -1);
 }
@@ -93,10 +93,10 @@ void QuadTree::reset_tree()
 void QuadTree::insert(int node_index, int particle_index, const ParticlesState &particles)
 {
 
-    if(external(node_index))
+    if(is_external(node_index))
     {
         //Node external and empty
-        if(empty(node_index))
+        if(is_empty(node_index))
         {
             nodes[node_index].particle_index = particle_index;
             return;
@@ -127,23 +127,23 @@ void QuadTree::insert(int node_index, int particle_index, const ParticlesState &
     }
 }
 
-bool QuadTree::check_inside_node_quadrant(int node_index, double particleX, double particleY) const
+bool QuadTree::is_inside(int node_index, double particleX, double particleY) const
 {
-    const bool left { nodes[node_index].square_centerX - nodes[node_index].half_width >= particleX };
-    const bool right { nodes[node_index].square_centerX + nodes[node_index].half_width < particleX };
-    const bool above { nodes[node_index].square_centerY - nodes[node_index].half_width >= particleY };
-    const bool below { nodes[node_index].square_centerY + nodes[node_index].half_width < particleY };
-    const bool insideX { !left && !right && !above && !below };
+    const bool is_left { nodes[node_index].square_centerX - nodes[node_index].half_width >= particleX };
+    const bool is_right { nodes[node_index].square_centerX + nodes[node_index].half_width < particleX };
+    const bool is_above { nodes[node_index].square_centerY - nodes[node_index].half_width >= particleY };
+    const bool is_below { nodes[node_index].square_centerY + nodes[node_index].half_width < particleY };
+    const bool is_insideX { !is_left && !is_right && !is_above && !is_below };
 
-    return insideX;
+    return is_insideX;
 }
 
 
 void QuadTree::calculate_node_centres_of_mass(int node_index, const ParticlesState &particles)
 {
-    if(external(node_index)) //Node External
+    if(is_external(node_index)) //Node External
     {
-        if(empty(node_index)) //Node Empty
+        if(is_empty(node_index)) //Node Empty
         {
             return;
         }

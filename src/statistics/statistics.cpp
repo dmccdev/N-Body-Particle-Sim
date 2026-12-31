@@ -68,7 +68,7 @@ void Statistics::calculate_statistics(const ParticlesState &particles)
 
 void Statistics::update_statistics(const ParticlesState &particles, int &frame_counter)
 {
-    if (!initial_statistics_calculated && initial_state_captured)
+    if (!is_initial_statistics_calculated && is_initial_state_captured)
     {
         calculate_initial_statistics();
     }
@@ -87,8 +87,8 @@ void Statistics::get_initial_particle_state(const ParticlesState &particles)
     initial_velocityX = particles.velocityX;
     initial_velocityY = particles.velocityY;
     initial_mass = particles.mass;
-    initial_state_captured = true;
-    initial_statistics_calculated = false;
+    is_initial_state_captured = true;
+    is_initial_statistics_calculated = false;
 }
 
 void Statistics::calculate_initial_statistics()
@@ -135,7 +135,7 @@ void Statistics::calculate_initial_statistics()
     }
     //Calculating Initial Total Energy
     initial_total_energy = initial_total_potential_energy + initial_total_kinetic_energy;
-    initial_statistics_calculated = true;
+    is_initial_statistics_calculated = true;
 
     //Remove Stored Initial particle data
     initial_positionX.resize(0);
@@ -143,5 +143,5 @@ void Statistics::calculate_initial_statistics()
     initial_velocityX.resize(0);
     initial_velocityY.resize(0);
     initial_mass.resize(0);
-    initial_state_captured = false;
+    is_initial_state_captured = false;
 }

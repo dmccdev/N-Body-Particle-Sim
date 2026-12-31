@@ -19,12 +19,12 @@ public:
 
     void calculate_node_centres_of_mass(int node_index, const ParticlesState &particles);
     void reset_tree();
-    bool empty(int node_index) const;
-    bool external(int node_index) const;
+    bool is_empty(int node_index) const;
+    bool is_external(int node_index) const;
     void insert(int node_index, int particle_index, const ParticlesState &particles);
     void subdivide(int node_index);
     int assign_quadrant(int node_index , double particleX, double particleY) const;
-    bool check_inside_node_quadrant(int node_index, double particleX, double particleY) const;
+    bool is_inside(int node_index, double particleX, double particleY) const;
 
 private:
 
